@@ -66,8 +66,8 @@ O projeto foi criado e é gerenciado com uv: as dependências ficam declaradas e
 
 Clone o repositório:
 
-    git clone https://github.com/YOUR_USERNAME/portf_mb.git
-    cd portf_mb
+    git clone https://github.com/Marcel0Borg3s/-Portf-lio_IA.git
+    cd ./-Portf-lio_IA
 
 Sincronize o ambiente e instale as dependências:
 
@@ -109,7 +109,7 @@ Marcelo Borges
 
 Desenvolvedor independente e criador deste projeto.
 
-- GitHub: https://github.com/YOUR_USERNAME
+- GitHub: https://github.com/Marcel0Borg3s
 - LinkedIn: https://www.linkedin.com/in/mborgesx/
 
 ### Licença
@@ -184,8 +184,8 @@ The project was created with uv and is managed by it: dependencies are declared 
 
 Clone the repository:
 
-    git clone https://github.com/YOUR_USERNAME/portf_mb.git
-    cd portf_mb
+    git clone https://github.com/Marcel0Borg3s/-Portf-lio_IA.git
+    cd ./-Portf-lio_IA
 
 Sync the environment and install the dependencies:
 
@@ -227,7 +227,7 @@ Marcelo Borges
 
 Independent developer and creator of this project.
 
-- GitHub: https://github.com/YOUR_USERNAME
+- GitHub: https://github.com/Marcel0Borg3s
 - LinkedIn: https://www.linkedin.com/in/mborgesx/
 
 ### License
