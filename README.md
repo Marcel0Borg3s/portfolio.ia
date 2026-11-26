@@ -1,33 +1,22 @@
-# AI-Powered Developer Portfolio
+# Portfólio de Desenvolvedor com Inteligência Artificial
 
-**Selecione seu idioma / Select your language:**
-
-🇧🇷 [Português](#português) | 🇺🇸 [English](#english)
+[Português](#português) | [English](#english)
 
 ---
 
-# Português
-
-Bem-vindo ao AI-Powered Developer Portfolio!
-
-Um currículo profissional inteligente, integrado com IA,
-desenvolvido com Django e Django REST Framework.
-
-[Voltar ao topo](#ai-powered-developer-portfolio)
-
-# Portfólio de Desenvolvedor com Inteligência Artificial
+## Português
 
 Um portfólio pessoal open source, integrado com inteligência artificial, que vai além de um currículo online tradicional.
 
 O projeto oferece um perfil profissional interativo, no qual visitantes podem fazer perguntas sobre a trajetória, experiências, habilidades técnicas, formação acadêmica e projetos do desenvolvedor por meio de um assistente com IA.
 
-## Sobre o Projeto
+### Sobre o Projeto
 
 O objetivo é construir um currículo digital dinâmico, com um assistente de inteligência artificial integrado, capaz de responder a perguntas profissionais com base em informações estruturadas do perfil e instruções previamente configuradas.
 
-O projeto foi desenvolvido com a proposta de ser reutilizável: qualquer pessoa pode clonar o repositório, personalizar suas próprias informações, configurar seu provedor de IA e publicar seu próprio portfólio inteligente.
+O projeto foi pensado para ser reutilizável: qualquer pessoa pode clonar o repositório, personalizar suas próprias informações, configurar seu provedor de IA e publicar seu próprio portfólio inteligente.
 
-## Principais Funcionalidades
+### Principais Funcionalidades
 
 - Portfólio profissional online e interativo.
 - Assistente de IA para responder perguntas sobre experiências profissionais e habilidades.
@@ -37,9 +26,9 @@ O projeto foi desenvolvido com a proposta de ser reutilizável: qualquer pessoa 
 - Estados interativos do avatar (ocioso, pensando, escrevendo e falando).
 - Perfil, projetos, formação acadêmica e certificações personalizáveis.
 
-## Tecnologias Utilizadas
+### Tecnologias Utilizadas
 
-### Backend
+#### Backend
 
 - Python
 - Django
@@ -47,66 +36,58 @@ O projeto foi desenvolvido com a proposta de ser reutilizável: qualquer pessoa 
 - PostgreSQL (planejado)
 - OpenAI API / DeepSeek API
 
-### Frontend
+#### Frontend
 
 - HTML, CSS e JavaScript
 - Interface com avatar interativo
 - Integração com API REST
 
-### Infraestrutura
+#### Infraestrutura
 
 - Git e GitHub
 - Docker
 - Linux
+- uv (gerenciamento de dependências e ambiente)
 - Configurações por variáveis de ambiente
 
-## Arquitetura do Projeto
+### Arquitetura do Projeto
 
 A aplicação segue uma arquitetura dividida entre frontend e backend:
 
-- **Backend:** Django e Django REST Framework são responsáveis pela lógica de negócio, dados do perfil, integração com IA e disponibilização dos endpoints da API.
-- **Frontend:** oferece a experiência visual, a interface de conversação e as interações com o avatar.
-- **Integração com IA:** utiliza provedores externos de inteligência artificial para gerar respostas contextualizadas com base nas informações profissionais do desenvolvedor.
+- Backend: Django e Django REST Framework são responsáveis pela lógica de negócio, dados do perfil, integração com IA e disponibilização dos endpoints da API.
+- Frontend: oferece a experiência visual, a interface de conversação e as interações com o avatar.
+- Integração com IA: utiliza provedores externos de inteligência artificial para gerar respostas contextualizadas com base nas informações profissionais do desenvolvedor.
 
-## Como Começar
+### Como Começar
+
+Requisitos: Python 3.13 ou superior e [uv](https://docs.astral.sh/uv/).
+
+O projeto foi criado e é gerenciado com uv: as dependências ficam declaradas em `pyproject.toml`, o ambiente virtual em `.venv` e a versão do Python em `.python-version`.
 
 Clone o repositório:
 
-```bash
-git clone https://github.com/YOUR_USERNAME/ai-developer-portfolio.git
-cd ai-developer-portfolio
-```
+    git clone https://github.com/YOUR_USERNAME/portf_mb.git
+    cd portf_mb
 
-Crie e ative um ambiente virtual:
+Sincronize o ambiente e instale as dependências:
 
-```bash
-python -m venv venv
-source venv/bin/activate
-```
+    uv sync
 
-Instale as dependências:
+Copie o arquivo `.env.example` para `.env` e preencha com suas chaves de API e demais configurações sensíveis. O `.env` não deve ser versionado:
 
-```bash
-pip install -r requirements.txt
-```
-
-Configure suas variáveis de ambiente utilizando o arquivo `.env.example` disponibilizado no projeto.
+    cp .env.example .env
 
 Execute as migrações do banco de dados:
 
-```bash
-python manage.py migrate
-```
+    uv run python manage.py migrate
 
 Inicie o servidor de desenvolvimento:
 
-```bash
-python manage.py runserver
-```
+    uv run python manage.py runserver
 
-## Personalização
+### Personalização
 
-Este projeto foi desenvolvido para permitir adaptações e reutilização.
+Este projeto foi feito para ser adaptado e reutilizado.
 
 Você pode:
 
@@ -116,22 +97,22 @@ Você pode:
 - Modificar o frontend e os arquivos dos avatares.
 - Expandir o backend com novas funcionalidades.
 
-## Segurança
+### Segurança
 
 Chaves de API, credenciais e configurações sensíveis devem ser armazenadas em variáveis de ambiente.
 
 Nunca envie seu arquivo `.env` ou credenciais privadas de API para o repositório.
 
-## Autor
+### Autor
 
-**Marcelo Borges**
+Marcelo Borges
 
 Desenvolvedor independente e criador deste projeto.
 
-- GitHub: [https://github.com/YOUR_USERNAME](https://github.com/YOUR_USERNAME)
-- LinkedIn: [https://www.linkedin.com/in/mborgesx/](https://www.linkedin.com/in/mborgesx/)
+- GitHub: https://github.com/YOUR_USERNAME
+- LinkedIn: https://www.linkedin.com/in/mborgesx/
 
-## Licença
+### Licença
 
 Este projeto está licenciado sob a licença MIT.
 
@@ -141,31 +122,19 @@ Consulte o arquivo [LICENSE](LICENSE) para obter mais detalhes.
 
 ---
 
-*Desenvolvido com Python, Django e Inteligência Artificial. Open source e livre para adaptação.*
----
+## English
 
-# English
-
-Welcome to AI-Powered Developer Portfolio!
-
-An intelligent professional CV integrated with AI,
-built with Django and Django REST Framework.
-
-[Back to top](#ai-powered-developer-portfolio)
-
-# AI-Powered Developer Portfolio
-
-An open-source, AI-powered personal portfolio that goes beyond a traditional online CV.
+An open source personal portfolio, integrated with artificial intelligence, that goes beyond a traditional online CV.
 
 The project provides an interactive professional profile where visitors can ask questions about the developer's background, experience, technical skills, education, and projects through an AI-powered assistant.
 
-## About the Project
+### About the Project
 
 The goal is to build a dynamic digital CV with an integrated AI assistant capable of answering professional questions based on structured profile information and predefined instructions.
 
 The project is designed to be reusable: anyone can clone the repository, customize the information, configure their own AI provider, and deploy their own intelligent portfolio.
 
-## Main Features
+### Main Features
 
 - Interactive online professional portfolio.
 - AI assistant for answering questions about professional experience and skills.
@@ -175,97 +144,93 @@ The project is designed to be reusable: anyone can clone the repository, customi
 - Interactive avatar states (idle, thinking, typing, speaking).
 - Customizable profile, projects, education, and certifications.
 
-## Technology Stack
+### Technology Stack
 
-### Backend
+#### Backend
+
 - Python
 - Django
 - Django REST Framework
 - PostgreSQL (planned)
 - OpenAI API / DeepSeek API
 
-### Frontend
+#### Frontend
+
 - HTML, CSS and JavaScript
 - Interactive avatar interface
 - REST API integration
 
-### Infrastructure
+#### Infrastructure
+
 - Git and GitHub
 - Docker
 - Linux
+- uv (dependency and environment management)
 - Environment-based configuration
 
-## Project Architecture
+### Project Architecture
 
 The application follows a backend/frontend architecture:
 
-- **Backend:** Django and Django REST Framework handle business logic, profile data, AI integration, and API endpoints.
-- **Frontend:** Provides the visual experience, chat interface, and avatar interactions.
-- **AI Integration:** Uses external AI providers to generate contextual responses based on the developer's professional information.
+- Backend: Django and Django REST Framework handle business logic, profile data, AI integration, and API endpoints.
+- Frontend: provides the visual experience, chat interface, and avatar interactions.
+- AI Integration: uses external AI providers to generate contextual responses based on the developer's professional information.
 
-## Getting Started
+### Getting Started
+
+Requirements: Python 3.13 or higher and [uv](https://docs.astral.sh/uv/).
+
+The project was created with uv and is managed by it: dependencies are declared in `pyproject.toml`, the virtual environment lives in `.venv`, and the Python version is set in `.python-version`.
 
 Clone the repository:
 
-```bash
-git clone https://github.com/YOUR_USERNAME/ai-developer-portfolio.git
-cd ai-developer-portfolio
-```
+    git clone https://github.com/YOUR_USERNAME/portf_mb.git
+    cd portf_mb
 
-Create and activate a virtual environment:
+Sync the environment and install the dependencies:
 
-```bash
-python -m venv venv
-source venv/bin/activate
-```
+    uv sync
 
-Install dependencies:
+Copy the `.env.example` file to `.env` and fill in your API keys and other sensitive settings. The `.env` file must not be committed:
 
-```bash
-pip install -r requirements.txt
-```
-
-Configure your environment variables using the provided `.env.example` file.
+    cp .env.example .env
 
 Run database migrations:
 
-```bash
-python manage.py migrate
-```
+    uv run python manage.py migrate
 
 Start the development server:
 
-```bash
-python manage.py runserver
-```
+    uv run python manage.py runserver
 
-## Customization
+### Customization
 
 This project is intended to be adapted and reused.
 
 You can:
+
 - Replace the default professional profile with your own information.
 - Customize the AI instructions and response behavior.
 - Configure your preferred AI provider.
 - Modify the frontend and avatar assets.
 - Extend the backend with additional features.
 
-## Security
+### Security
 
 API keys, credentials, and sensitive configuration must be stored in environment variables.
 
 Never commit your `.env` file or private API credentials to the repository.
 
-## Author
+### Author
 
-**Marcelo Borges**
+Marcelo Borges
 
 Independent developer and creator of this project.
 
 - GitHub: https://github.com/YOUR_USERNAME
 - LinkedIn: https://www.linkedin.com/in/mborgesx/
 
-## License
+### License
 
 This project is licensed under the MIT License.
 
@@ -274,6 +239,5 @@ You are free to use, copy, modify, merge, publish, distribute, sublicense, and s
 See the [LICENSE](LICENSE) file for details.
 
 ---
-[Back to top](#ai-powered-developer-portfolio)
 
-*Built with Python, Django, and AI. Open source and free to adapt.*
+[Voltar ao topo](#portfólio-de-desenvolvedor-com-inteligência-artificial)
