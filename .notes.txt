@@ -1,0 +1,9 @@
+Models:
+- Profile: dados pessoais e apresentação profissional.
+- Experience: experiências profissionais.
+- Education: formação acadêmica.
+- Skills: competências técnicas.
+- Projects: projetos desenvolvidos.
+- Certifications: cursos e certificações.
+- AIConfiguration: prompt, instruções e parâmetros da IA.
+- Conversation: histórico de conversas, se desejado.
