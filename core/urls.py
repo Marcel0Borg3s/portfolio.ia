@@ -4,5 +4,13 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path('api/v1/', include('profile_cv.urls'))
+    path('api/v1/', include('profile_cv.urls')),
+    path('api/v1/', include('experience.urls')),
+    path('api/v1/', include('education.urls')),
+    path('api/v1/', include('skills.urls')),
+    path('api/v1/', include('projects.urls')),
+    path('api/v1/', include('certifications.urls')),
+    path('api/v1/', include('aiconfiguration.urls')),
+    path('api/v1/', include('conversation.urls')),
+
 ]

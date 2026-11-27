@@ -1,0 +1,27 @@
+import uuid
+
+from django.db import models
+
+
+class Project(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=150, verbose_name='Título do Projeto: ')
+    description = models.TextField(verbose_name='Descrição: ')
+    technologies = models.CharField(
+        max_length=255,
+        verbose_name='Tecnologias (separadas por vírgula): ',
+        blank=True,
+    )
+    repository_url = models.URLField(verbose_name='Repositório (opcional): ', blank=True)
+    deploy_url = models.URLField(verbose_name='Deploy (opcional): ', blank=True)
+    is_featured = models.BooleanField(verbose_name='Destaque: ', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Projeto'
+        verbose_name_plural = 'Projetos'
+        ordering = ['-is_featured', '-created_at']
+
+    def __str__(self):
+        return self.title

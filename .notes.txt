@@ -1,5 +1,5 @@
 Models:
-- Profile: dados pessoais e apresentação profissional.
+- Profile_cv: dados pessoais e apresentação profissional.
 - Experience: experiências profissionais.
 - Education: formação acadêmica.
 - Skills: competências técnicas.

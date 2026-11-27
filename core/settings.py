@@ -43,7 +43,13 @@ INSTALLED_APPS = [
     'rest_framework',
 
     'profile_cv',
-
+    'experience',
+    'education',
+    'skills',
+    'projects',
+    'certifications',
+    'aiconfiguration',
+    'conversation',
 ]
 
 MIDDLEWARE = [
