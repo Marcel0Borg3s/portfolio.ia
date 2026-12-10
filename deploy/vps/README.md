@@ -1,4 +1,4 @@
-# Publicação em havya.systems/portifolio_mb
+# Publicação em havya.systems/portfolio_mb
 
 Stack Swarm `portifolio` rodando ao lado do site institucional e do Control, no mesmo
 Traefik (entrypoint `websecure`, certresolver `cloudflare`) e na rede `traefik_public`.
@@ -6,8 +6,8 @@ Traefik (entrypoint `websecure`, certresolver `cloudflare`) e na rede `traefik_p
 ## Como está montado
 
 - `db`: MySQL 8.4, só na rede interna, volume `portifolio_db_data`.
-- `api`: gunicorn na 8010, `URL_PREFIX=portifolio_mb`, sem porta publicada.
-- `web`: nginx servindo o SPA e fazendo proxy de `/portifolio_mb/api`, `/admin`,
+- `api`: gunicorn na 8010, `URL_PREFIX=portfolio_mb`, sem porta publicada.
+- `web`: nginx servindo o SPA e fazendo proxy de `/portfolio_mb/api`, `/admin`,
   `/static` e `/media` para a `api`. É o único serviço exposto, via Traefik.
 - Segredos no Swarm: `portifolio_db_password`, `portifolio_db_root_password`,
   `portifolio_django_secret_key`, `portifolio_ai_api_key`, `portifolio_reindex_token`.
@@ -31,7 +31,7 @@ Imagens (build local na VPS, sem registry):
 
     docker build -t portfolio-api:latest .
     docker build -t portfolio-web:latest \
-      --build-arg VITE_BASE=/portifolio_mb/ --build-arg VITE_API_URL=/portifolio_mb \
+      --build-arg VITE_BASE=/portfolio_mb/ --build-arg VITE_API_URL=/portfolio_mb \
       ../portfolio_web
 
 Subir:
@@ -49,7 +49,7 @@ Primeiro acesso e conteúdo:
     git pull
     docker build -t portfolio-api:latest .
     docker build -t portfolio-web:latest \
-      --build-arg VITE_BASE=/portifolio_mb/ --build-arg VITE_API_URL=/portifolio_mb \
+      --build-arg VITE_BASE=/portfolio_mb/ --build-arg VITE_API_URL=/portfolio_mb \
       ../portfolio_web
     docker service update --force --image portfolio-api:latest portifolio_api
     docker service update --force --image portfolio-web:latest portifolio_web
@@ -58,9 +58,9 @@ Trocar conteúdo, prompt ou currículo exige `knowledge_reindex` (consome embedd
 
 ## Conferir
 
-    curl -s -o /dev/null -w '%{http_code}\n' https://havya.systems/portifolio_mb/
-    curl -s https://havya.systems/portifolio_mb/api/v1/knowledge/status/
-    curl -s -o /dev/null -w '%{http_code}\n' https://havya.systems/portifolio_mb/admin/login/
+    curl -s -o /dev/null -w '%{http_code}\n' https://havya.systems/portfolio_mb/
+    curl -s https://havya.systems/portfolio_mb/api/v1/knowledge/status/
+    curl -s -o /dev/null -w '%{http_code}\n' https://havya.systems/portfolio_mb/admin/login/
 
 O resto do site não pode ser afetado: `https://havya.systems/` e
 `https://havya.systems/control/health/` seguem respondendo 200.

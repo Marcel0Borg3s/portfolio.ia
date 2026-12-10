@@ -35,7 +35,7 @@ def _secret(name: str, default: str | None = None) -> str | None:
     return os.getenv(name, default)
 
 
-# Prefixo de URL para servir o projeto em um subcaminho (ex.: /portifolio_mb).
+# Prefixo de URL para servir o projeto em um subcaminho (ex.: /portfolio_mb).
 # Vazio = raiz do domínio. O urls.py usa este valor.
 URL_PREFIX = os.getenv('URL_PREFIX', '').strip('/')
 

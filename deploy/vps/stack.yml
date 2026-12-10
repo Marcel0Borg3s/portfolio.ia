@@ -1,4 +1,4 @@
-# Publicação no havya.systems/portifolio_mb (Swarm + Traefik já existentes).
+# Publicação no havya.systems/portfolio_mb (Swarm + Traefik já existentes).
 #
 # Segredos (criar antes, sem arquivo em disco):
 #   openssl rand -base64 24 | docker secret create portifolio_db_password -
@@ -9,8 +9,8 @@
 #
 # Imagens (build na própria VPS, sem registry):
 #   docker build -t portfolio-api:latest .
-#   docker build -t portfolio-web:latest --build-arg VITE_BASE=/portifolio_mb/ \
-#       --build-arg VITE_API_URL=/portifolio_mb ../portfolio_web
+#   docker build -t portfolio-web:latest --build-arg VITE_BASE=/portfolio_mb/ \
+#       --build-arg VITE_API_URL=/portfolio_mb ../portfolio_web
 #
 # Subir: docker stack deploy -c deploy/vps/stack.yml portifolio
 version: "3.9"
@@ -57,7 +57,7 @@ services:
       DJANGO_ALLOWED_HOSTS: havya.systems,www.havya.systems
       DJANGO_SSL_REDIRECT: "1"
       DJANGO_HSTS_SECONDS: "0"
-      URL_PREFIX: portifolio_mb
+      URL_PREFIX: portfolio_mb
       GUNICORN_WORKERS: "3"
       AI_BASE_URL: https://opencode.ai/inference/go/openai/v1
       AI_MODEL: deepseek-v4.1-flash
@@ -74,7 +74,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - curl -fsS http://127.0.0.1:8010/portifolio_mb/api/health/ || exit 1
+        - curl -fsS http://127.0.0.1:8010/portfolio_mb/api/health/ || exit 1
       interval: 30s
       timeout: 5s
       retries: 3
@@ -91,9 +91,9 @@ services:
   web:
     image: portfolio-web:latest
     environment:
-      APP_PREFIX: /portifolio_mb
+      APP_PREFIX: /portfolio_mb
       API_UPSTREAM: api:8010
-      APP_REDIRECT: "location = /portifolio_mb { return 301 /portifolio_mb/; }"
+      APP_REDIRECT: "location = /portfolio_mb { return 301 /portfolio_mb/; }"
     networks:
       - internal
       - traefik_public
@@ -104,7 +104,7 @@ services:
       labels:
         - traefik.enable=true
         - traefik.swarm.network=traefik_public
-        - traefik.http.routers.portfolio.rule=(Host(`havya.systems`) || Host(`www.havya.systems`)) && PathPrefix(`/portifolio_mb`)
+        - traefik.http.routers.portfolio.rule=(Host(`havya.systems`) || Host(`www.havya.systems`)) && PathPrefix(`/portfolio_mb`)
         - traefik.http.routers.portfolio.entrypoints=websecure
         - traefik.http.routers.portfolio.tls.certresolver=cloudflare
         - traefik.http.routers.portfolio.priority=50
