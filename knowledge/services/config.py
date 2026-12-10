@@ -39,3 +39,13 @@ FAKE_AI_DIM = int(os.getenv("KNOWLEDGE_FAKE_AI_DIM", "256"))
 # Conteúdo aceito como currículo
 CV_SUFFIXES = (".pdf", ".docx", ".txt", ".md")
 CV_MAX_BYTES = int(os.getenv("KNOWLEDGE_CV_MAX_BYTES", str(10 * 1024 * 1024)))
+
+# Limites de extração (defesa contra arquivo hostil: PDF gigante ou DOCX que é zip bomb)
+MAX_CV_PAGES = int(os.getenv("KNOWLEDGE_MAX_CV_PAGES", "200"))
+MAX_CV_PAGE_CHARS = int(os.getenv("KNOWLEDGE_MAX_CV_PAGE_CHARS", "200000"))
+MAX_CV_TOTAL_CHARS = int(os.getenv("KNOWLEDGE_MAX_CV_TOTAL_CHARS", "2000000"))
+MAX_DOCX_UNCOMPRESSED = int(os.getenv("KNOWLEDGE_MAX_DOCX_UNCOMPRESSED", str(100 * 1024 * 1024)))
+MAX_DOCX_ENTRY_UNCOMPRESSED = int(
+    os.getenv("KNOWLEDGE_MAX_DOCX_ENTRY_UNCOMPRESSED", str(50 * 1024 * 1024))
+)
+

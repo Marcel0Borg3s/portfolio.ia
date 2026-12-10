@@ -25,6 +25,66 @@ Data da revisão: dezembro de 2026.
 | 6 | Upload do currículo validava só a extensão: um `.pdf` com HTML era aceito e servido. | `profile_cv/validators.py` | Validação por assinatura do arquivo (`%PDF`, zip do DOCX, texto sem bytes nulos), aplicada no serializer e no modelo. |
 | 7 | HSTS e backend de email presos em valores de desenvolvimento; `check --deploy` acusava 8 problemas. | `core/settings.py` | `DJANGO_HSTS_SECONDS` e `EMAIL_BACKEND` por ambiente; restou apenas o aviso de preload, que é opcional e irreversível. |
 | 8 | Histórico de sessão e download do currículo sem limite de requisições. | `knowledge/views.py`, `profile_cv/views.py` | Ambos usam o throttle de leitura (120/min). |
+| 9 | Extração de PDF/DOCX sem limite de tamanho decomposto: um DOCX é um zip e um "zip bomb" de 10 MB podia estourar a memória; um PDF com milhares de páginas idem. | `knowledge/services/extract.py` | Limites em `config.py`: páginas, caracteres por página, total e tamanho descomprimido do DOCX. Arquivo suspeito vira aviso no índice, não derruba o processo. |
+
+## Supply chain (dependências)
+
+- Python: `pip-audit` sem vulnerabilidade conhecida. Versões travadas no `uv.lock`:
+  Django 6.1.3, DRF 3.18.3, pypdf 7.3.1, python-docx 1.2.0, lxml 6.2.1, openai 3.66.0.
+- Front: `npm audit` com 0 vulnerabilidades (deps de produção e de desenvolvimento).
+- O `uv.lock` e o `package-lock.json` estão versionados, então builds são reproduzíveis.
+- Nenhuma dependência faz chamada de rede em runtime além do SDK `openai`, que só
+  fala com o `AI_BASE_URL` configurado no servidor (sem SSRF, sem segredo no front).
+- O parser do DOCX (`python-docx`) usa `resolve_entities=False` no lxml, então já
+  bloqueia expansão de entidades XML (XXE / "billion laughs") por padrão.
+
+## Headers e CSP (proxy / nginx)
+
+O front é um site estático (Vite) e o backend fica atrás de um proxy. Esses headers
+são responsabilidade do servidor de borda, não do Django. Exemplo:
+
+```nginx
+# front estático
+server {
+    listen 443 ssl;
+    server_name portfolio.exemplo.com;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options DENY always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    # ajuste 'connect-src' para a origem da API
+    add_header Content-Security-Policy "default-src 'self'; \
+        script-src 'self'; \
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; \
+        font-src https://fonts.gstatic.com; \
+        img-src 'self' data:; \
+        connect-src 'self' https://api.exemplo.com; \
+        frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    root /var/www/portfolio_web/dist;
+    try_files $uri /index.html;
+}
+
+# API
+server {
+    listen 443 ssl;
+    server_name api.exemplo.com;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    location /media/ {
+        alias /srv/portf_mb/media/;
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location / { proxy_pass http://127.0.0.1:8010; }
+}
+```
+
+`unsafe-inline` no `style-src` é necessário por causa do Google Fonts; se preferir zero
+terceiros, baixe a fonte e sirva do próprio site, removendo o `unsafe-inline`.
+
 
 ## Mitigação adicional
 

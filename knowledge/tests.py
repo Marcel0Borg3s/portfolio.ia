@@ -16,6 +16,7 @@ import os
 import tempfile
 import unittest
 import uuid
+import zipfile
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
@@ -30,7 +31,7 @@ from education.models import Education
 from experience.models import Experience
 from knowledge.models import Chunk, IndexRun, KnowledgeSource
 from knowledge.services import ai, index, rag
-from knowledge.services.extract import extract_pages
+from knowledge.services.extract import UnsafeDocumentError, extract_pages
 from knowledge.services.retrieval import HybridRetriever
 from knowledge.services.text import (
     clean_text,
@@ -578,3 +579,19 @@ class SecurityTests(TestCase):
             _ai_error_detail(RuntimeError('falha interna do provedor')),
             'O assistente está indisponível agora.',
         )
+
+    def test_docx_zip_bomb_is_rejected(self):
+        from knowledge.services import config as kconfig
+
+        fd, path = tempfile.mkstemp(suffix='.docx')
+        os.close(fd)
+        try:
+            with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr(
+                    'word/document.xml',
+                    b'\x00' * (kconfig.MAX_DOCX_ENTRY_UNCOMPRESSED + 1),
+                )
+            with self.assertRaises(UnsafeDocumentError):
+                extract_pages(path)
+        finally:
+            os.unlink(path)
