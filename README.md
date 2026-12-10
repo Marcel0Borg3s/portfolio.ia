@@ -134,6 +134,24 @@ Depois de cadastrar o perfil e anexar o currículo no admin, construa o índice:
 
     uv run python manage.py knowledge_reindex
 
+### Produção (Docker)
+
+O repositório traz `Dockerfile`, `deploy/gunicorn.conf.py`, `deploy/nginx.conf` e `docker-compose.yml` (MySQL, gunicorn e nginx). O frontend tem o compose próprio e os dois compartilham a rede `portfolio`.
+
+    cp .env.production.example .env      # preencha as chaves
+    docker compose up -d --build
+    docker compose exec api python manage.py createsuperuser
+
+O entrypoint aplica as migrações e junta os estáticos antes de subir o gunicorn. A API responde em `http://localhost:8080` (ajuste `WEB_PORT`). Depois de cadastrar o perfil no admin, rode a indexação dentro do container:
+
+    docker compose exec api python manage.py knowledge_reindex
+
+No repositório do frontend:
+
+    docker compose up -d --build
+
+Ele responde em `http://localhost:8081` e chama a API pelo próprio nginx, sem CORS. O checklist de segurança e os headers do proxy estão em [docs/seguranca.md](docs/seguranca.md).
+
 ### Montagem assistida por IA
 
 O repositório traz um [AGENTS.md](AGENTS.md) com o passo a passo para um agente de código montar o projeto: dependências, variáveis de ambiente, migração, cadastro do currículo, indexação e critérios de validação.
@@ -323,6 +341,24 @@ Start the development server:
 After registering the profile and attaching the CV in the admin, build the index:
 
     uv run python manage.py knowledge_reindex
+
+### Production (Docker)
+
+The repository ships `Dockerfile`, `deploy/gunicorn.conf.py`, `deploy/nginx.conf`, and `docker-compose.yml` (MySQL, gunicorn, and nginx). The frontend has its own compose file, and both share the `portfolio` network.
+
+    cp .env.production.example .env      # fill in the keys
+    docker compose up -d --build
+    docker compose exec api python manage.py createsuperuser
+
+The entrypoint applies migrations and collects static files before starting gunicorn. The API answers on `http://localhost:8080` (adjust `WEB_PORT`). After registering the profile in the admin, run the indexing inside the container:
+
+    docker compose exec api python manage.py knowledge_reindex
+
+In the frontend repository:
+
+    docker compose up -d --build
+
+It answers on `http://localhost:8081` and calls the API through its own nginx, so there is no CORS. The security checklist and proxy headers are in [docs/seguranca.md](docs/seguranca.md).
 
 ### AI-assisted setup
 

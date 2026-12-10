@@ -39,6 +39,16 @@ if not DEBUG and (not SECRET_KEY or str(SECRET_KEY).startswith('django-insecure-
 # Hosts e origens autorizadas (o frontend roda em outro projeto e outra porta)
 ALLOWED_HOSTS = [host for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if host]
 
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured(
+        'Com DJANGO_DEBUG=0, defina DJANGO_ALLOWED_HOSTS com o domínio real do site.'
+    )
+
+# Sondas internas (healthcheck do container, proxy) falam com o backend por loopback.
+for _internal in ('127.0.0.1', 'localhost'):
+    if _internal not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_internal)
+
 CSRF_TRUSTED_ORIGINS = [
     origin for origin in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if origin
 ]

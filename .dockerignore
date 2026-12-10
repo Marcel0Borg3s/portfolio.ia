@@ -1,0 +1,12 @@
+# Contexto do build da imagem: só o necessário para rodar o backend.
+.venv
+.git
+.gitignore
+__pycache__
+**/__pycache__
+*.pyc
+.pytest_cache
+.env
+media
+staticfiles
+node_modules
