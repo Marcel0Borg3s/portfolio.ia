@@ -35,6 +35,7 @@ REST_FRAMEWORK = {
     **REST_FRAMEWORK,  # noqa: F405
     'DEFAULT_THROTTLE_RATES': {
         'knowledge-chat': '1000/min',
+        'knowledge-chat-day': '1000/day',
         'knowledge-reindex': '1000/min',
         'knowledge-read': '1000/min',
     },

@@ -158,7 +158,19 @@ Você pode:
 
 ### Segurança
 
-Chaves de API, credenciais e configurações sensíveis devem ser armazenadas em variáveis de ambiente.
+Chaves de API, credenciais e configurações sensíveis ficam em variáveis de ambiente, nunca no código.
+
+O que já está implementado e testado:
+
+- leitura pública, escrita só para staff; configuração de IA e histórico de conversas só para admin;
+- chat com limite por minuto e por dia por IP, para proteger a chave de IA;
+- reindexação fechada em produção, liberada por `KNOWLEDGE_REINDEX_TOKEN` e comparada em tempo constante;
+- upload de currículo validado por extensão, tamanho e assinatura do arquivo;
+- mensagens de erro do provedor sanitizadas antes de ir para o log ou para o cliente;
+- com `DJANGO_DEBUG=0` o projeto recusa subir com `SECRET_KEY` fraca, exige `ALLOWED_HOSTS` e liga cookies seguros, HTTPS e `X-Frame-Options`.
+
+O relatório completo, com os riscos aceitos e o checklist de publicação, está em
+[docs/seguranca.md](docs/seguranca.md).
 
 Nunca envie seu arquivo `.env` ou credenciais privadas de API para o repositório.
 
@@ -336,7 +348,19 @@ You can:
 
 ### Security
 
-API keys, credentials, and sensitive configuration must be stored in environment variables.
+API keys, credentials, and sensitive configuration are stored in environment variables, never in code.
+
+What is already implemented and tested:
+
+- public reads, staff-only writes; AI configuration and conversation history restricted to admin;
+- chat limited per minute and per day per IP, to protect the AI key;
+- reindexing closed in production, unlocked by `KNOWLEDGE_REINDEX_TOKEN` with a constant-time comparison;
+- CV upload validated by extension, size, and file signature;
+- provider error messages sanitized before reaching the log or the client;
+- with `DJANGO_DEBUG=0` the project refuses to start with a weak `SECRET_KEY`, requires `ALLOWED_HOSTS`, and enables secure cookies, HTTPS, and `X-Frame-Options`.
+
+The full report, with accepted risks and the publishing checklist, is in
+[docs/seguranca.md](docs/seguranca.md).
 
 Never commit your `.env` file or private API credentials to the repository.
 

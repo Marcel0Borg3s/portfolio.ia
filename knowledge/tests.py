@@ -19,8 +19,10 @@ import uuid
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from rest_framework.test import APIClient
 
 from conversation.models import Conversation
@@ -38,6 +40,7 @@ from knowledge.services.text import (
     stem_tokens,
     tokenize,
 )
+from knowledge.views import ChatDayThrottle, _ai_error_detail, _safe_error
 from profile_cv.models import Profile
 from skills.models import Skill
 
@@ -329,6 +332,7 @@ class ApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('cv_file', response.json())
 
+    @override_settings(DEBUG=True)
     def test_reindex_endpoint(self):
         response = self.client.post(
             '/api/v1/knowledge/reindex/', {}, content_type='application/json'
@@ -487,3 +491,90 @@ class ContractTests(TestCase):
     def test_swagger_and_redoc_pages(self):
         self.assertEqual(self.client.get('/api/docs/').status_code, 200)
         self.assertEqual(self.client.get('/api/redoc/').status_code, 200)
+
+
+class SecurityTests(TestCase):
+    """Controles de custo, validação de upload e vazamento de erro."""
+
+    def setUp(self):
+        self.owner = get_user_model().objects.create_user(
+            'owner',
+            password='x',
+            is_staff=True,
+        )
+        self.profile = make_profile(with_cv=None)
+
+    @override_settings(DEBUG=False, KNOWLEDGE_REINDEX_TOKEN='')
+    def test_reindex_is_closed_in_production_without_token(self):
+        response = self.client.post(
+            '/api/v1/knowledge/reindex/', {}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 403)
+
+    @override_settings(DEBUG=True)
+    def test_reindex_is_open_in_development_without_token(self):
+        seed_sections()
+        response = self.client.post(
+            '/api/v1/knowledge/reindex/', {}, content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_reindex_token_comparison_rejects_prefix(self):
+        with override_settings(KNOWLEDGE_REINDEX_TOKEN='segredo-longo'):
+            response = self.client.post(
+                '/api/v1/knowledge/reindex/',
+                {},
+                content_type='application/json',
+                HTTP_X_REINDEX_TOKEN='segredo',
+            )
+        self.assertEqual(response.status_code, 403)
+
+    def test_daily_chat_throttle_blocks_the_second_call(self):
+        cache.clear()
+        request = RequestFactory().post('/api/v1/knowledge/chat/')
+        request.user = AnonymousUser()
+        throttle = ChatDayThrottle()
+        throttle.num_requests = 1
+        throttle.duration = 86400
+        self.assertTrue(throttle.allow_request(request, None))
+        self.assertFalse(throttle.allow_request(request, None))
+        cache.clear()
+
+    def test_upload_rejects_pdf_with_html_inside(self):
+        client = APIClient()
+        client.force_authenticate(self.owner)
+        response = client.post(
+            '/api/v1/profile_cv/',
+            {
+                'personal_data': 'Perfil com anexo falso',
+                'cv_file': SimpleUploadedFile('cv.pdf', b'<html><script>x</script></html>'),
+            },
+            format='multipart',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('cv_file', response.json())
+
+    def test_upload_accepts_real_pdf_signature(self):
+        client = APIClient()
+        client.force_authenticate(self.owner)
+        response = client.post(
+            '/api/v1/profile_cv/',
+            {
+                'personal_data': 'Perfil com PDF',
+                'cv_file': SimpleUploadedFile('cv.pdf', b'%PDF-1.4\n1 0 obj\n<<>>\nendobj\n'),
+            },
+            format='multipart',
+        )
+        self.assertEqual(response.status_code, 201)
+
+    def test_error_messages_do_not_leak_keys(self):
+        message = _safe_error(RuntimeError('Incorrect API key provided: sk-live-abcdef1234567890'))
+        self.assertNotIn('sk-live-abcdef1234567890', message)
+        self.assertIn('***', message)
+
+    @override_settings(DEBUG=False)
+    def test_ai_error_detail_is_generic_in_production(self):
+        self.assertEqual(
+            _ai_error_detail(RuntimeError('falha interna do provedor')),
+            'O assistente está indisponível agora.',
+        )

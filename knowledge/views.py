@@ -11,7 +11,9 @@ Os endpoints foram desenhados para o frontend do recrutador:
 
 from __future__ import annotations
 
+import hmac
 import logging
+import re
 
 from django.conf import settings
 from django.urls import reverse
@@ -49,6 +51,12 @@ class ChatRateThrottle(AnonRateThrottle):
     scope = 'knowledge-chat'
 
 
+class ChatDayThrottle(AnonRateThrottle):
+    """Teto diário por IP: o limite por minuto não impede uso abusivo por horas."""
+
+    scope = 'knowledge-chat-day'
+
+
 class ReindexRateThrottle(AnonRateThrottle):
     scope = 'knowledge-reindex'
 
@@ -62,11 +70,31 @@ def _current_profile() -> Profile | None:
 
 
 def _reindex_allowed(request) -> bool:
-    """Token opcional: sem configuração, libera (ambiente de desenvolvimento)."""
+    """Reindexar custa chamadas de embeddings, então por padrão fica fechado.
+
+    Com KNOWLEDGE_REINDEX_TOKEN definido, exige o header X-Reindex-Token
+    (comparação em tempo constante). Sem token, só libera em desenvolvimento:
+    em produção (DEBUG=0) a rota fica fechada em vez de virar torneira de custo.
+    """
     expected = getattr(settings, 'KNOWLEDGE_REINDEX_TOKEN', '')
     if not expected:
-        return True
-    return request.headers.get('X-Reindex-Token', '') == expected
+        return settings.DEBUG
+    provided = request.headers.get('X-Reindex-Token', '')
+    return hmac.compare_digest(provided, expected)
+
+
+_SECRET_IN_MESSAGE = re.compile(r'(sk-|gho_|ghp_|Bearer\s+)[A-Za-z0-9_\-]{8,}', re.IGNORECASE)
+
+
+def _safe_error(exc: Exception) -> str:
+    """Mensagem de erro sem segredo e sem stack: provedor às vezes ecoa a chave."""
+    message = f'{type(exc).__name__}: {exc}'
+    return _SECRET_IN_MESSAGE.sub(r'\1***', message)[:300]
+
+
+def _ai_error_detail(exc: Exception) -> str:
+    """Detalhe para o cliente: técnico em desenvolvimento, genérico em produção."""
+    return _safe_error(exc) if settings.DEBUG else 'O assistente está indisponível agora.'
 
 
 class KnowledgeStatusView(APIView):
@@ -123,9 +151,9 @@ class ReindexAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except ai.AIError as exc:
-            logger.warning('Reindexação falhou: %s', exc)
+            logger.warning('Reindexação falhou: %s', _safe_error(exc))
             return Response(
-                {'detail': str(exc), 'code': 'ai_error'},
+                {'detail': _ai_error_detail(exc), 'code': 'ai_error'},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
@@ -140,7 +168,7 @@ class ChatAPIView(APIView):
 
     authentication_classes: list = []
     permission_classes = [AllowAny]
-    throttle_classes = [ChatRateThrottle]
+    throttle_classes = [ChatRateThrottle, ChatDayThrottle]
 
     @extend_schema(
         tags=['chat'],
@@ -164,9 +192,9 @@ class ChatAPIView(APIView):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         except ai.AIError as exc:
-            logger.warning('Falha ao responder: %s', exc)
+            logger.warning('Falha ao responder: %s', _safe_error(exc))
             return Response(
-                {'detail': str(exc), 'code': 'ai_error'},
+                {'detail': _ai_error_detail(exc), 'code': 'ai_error'},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         except ValueError as exc:
@@ -187,6 +215,7 @@ class ChatSessionAPIView(APIView):
 
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ReadRateThrottle]
 
     @extend_schema(
         tags=['chat'],

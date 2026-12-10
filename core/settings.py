@@ -11,7 +11,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -26,6 +29,12 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or os.getenv('DB_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
+
+if not DEBUG and (not SECRET_KEY or str(SECRET_KEY).startswith('django-insecure-')):
+    raise ImproperlyConfigured(
+        'Com DJANGO_DEBUG=0, defina DJANGO_SECRET_KEY com uma chave aleatória e longa. '
+        'A chave gerada pelo startproject (django-insecure-...) não serve em produção.'
+    )
 
 # Hosts e origens autorizadas (o frontend roda em outro projeto e outra porta)
 ALLOWED_HOSTS = [host for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if host]
@@ -182,9 +191,22 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ['core.permissions.IsStaffOrReadOnly'],
     'DEFAULT_THROTTLE_RATES': {
         'knowledge-chat': os.getenv('KNOWLEDGE_CHAT_RATE', '30/min'),
+        'knowledge-chat-day': os.getenv('KNOWLEDGE_CHAT_DAY_RATE', '150/day'),
         'knowledge-reindex': os.getenv('KNOWLEDGE_REINDEX_RATE', '6/hour'),
         'knowledge-read': os.getenv('KNOWLEDGE_READ_RATE', '120/min'),
     },
+}
+
+# Cache do throttling. Com mais de um worker, cada processo teria a própria contagem,
+# então em produção use REDIS_URL (e instale o pacote redis).
+REDIS_URL = os.getenv('REDIS_URL', '')
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache'
+        if REDIS_URL
+        else 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': REDIS_URL or 'portfolio-throttle',
+    }
 }
 
 # OpenAPI: o projeto de frontend gera tipos e clientes a partir daqui.
@@ -212,7 +234,11 @@ SPECTACULAR_SETTINGS = {
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        # Em produção defina EMAIL_BACKEND para o backend SMTP.
+        'BACKEND': os.getenv(
+            'EMAIL_BACKEND',
+            'django.core.mail.backends.console.EmailBackend',
+        ),
     },
 }
 
@@ -225,3 +251,8 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     X_FRAME_OPTIONS = 'DENY'
+    # HSTS é irreversível na prática: deixe 0 até o domínio estar 100% em HTTPS.
+    SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_HSTS_SECONDS', '0'))
+    if SECURE_HSTS_SECONDS:
+        SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv('DJANGO_HSTS_SUBDOMAINS', '1') == '1'
+        SECURE_HSTS_PRELOAD = os.getenv('DJANGO_HSTS_PRELOAD', '0') == '1'

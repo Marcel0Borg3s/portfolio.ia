@@ -1,6 +1,8 @@
 from django.db import models
 import uuid
 
+from profile_cv.validators import validate_cv_content
+
 
 class Profile(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -11,6 +13,7 @@ class Profile(models.Model):
         verbose_name='Currículo em PDF ou DOCX: ',
         null=True,
         blank=True,
+        validators=[validate_cv_content],
         help_text='Arquivo que o recrutador pode visualizar, baixar e que alimenta o assistente de IA.',
     )
     cv_updated_at = models.DateTimeField(verbose_name='Currículo Atualizado em: ', null=True, blank=True)

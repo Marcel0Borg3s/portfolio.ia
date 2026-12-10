@@ -7,10 +7,17 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from profile_cv.models import Profile
 from profile_cv.serializers import ProfileSerializer
+
+
+class CVDownloadThrottle(AnonRateThrottle):
+    """Download é público; o limite evita uso do arquivo como CDN de terceiros."""
+
+    scope = 'knowledge-read'
 
 
 class ProfileViewSet(viewsets.ModelViewSet):
@@ -39,6 +46,7 @@ class ProfileCVFileView(APIView):
 
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [CVDownloadThrottle]
 
     @extend_schema(
         tags=['curriculo'],
