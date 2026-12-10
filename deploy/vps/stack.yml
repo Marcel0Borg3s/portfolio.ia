@@ -112,6 +112,16 @@ services:
         - traefik.http.services.portfolio.loadbalancer.healthcheck.path=/healthz
         - traefik.http.services.portfolio.loadbalancer.healthcheck.interval=30s
         - traefik.http.services.portfolio.loadbalancer.healthcheck.timeout=5s
+        # O prefixo antigo (com "i") redireciona para o novo, para não cair no site.
+        - traefik.http.middlewares.portfolio-old.redirectregex.regex=^https?://([^/]+)/portifolio_mb(.*)
+        - traefik.http.middlewares.portfolio-old.redirectregex.replacement=https://$${1}/portfolio_mb$${2}
+        - traefik.http.middlewares.portfolio-old.redirectregex.permanent=true
+        - traefik.http.routers.portfolio-old.rule=(Host(`havya.systems`) || Host(`www.havya.systems`)) && PathPrefix(`/portifolio_mb`)
+        - traefik.http.routers.portfolio-old.entrypoints=websecure
+        - traefik.http.routers.portfolio-old.tls.certresolver=cloudflare
+        - traefik.http.routers.portfolio-old.priority=60
+        - traefik.http.routers.portfolio-old.middlewares=portfolio-old
+        - traefik.http.routers.portfolio-old.service=portfolio
 
 volumes:
   db_data:
