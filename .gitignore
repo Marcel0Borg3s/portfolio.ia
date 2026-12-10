@@ -10,3 +10,6 @@ wheels/
 .venv
 .env
 .notes
+
+# Mídia enviada em runtime (currículos)
+media/

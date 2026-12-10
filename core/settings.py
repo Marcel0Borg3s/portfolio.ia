@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'certifications',
     'aiconfiguration',
     'conversation',
+    'knowledge',
 ]
 
 MIDDLEWARE = [
@@ -132,6 +133,34 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# Media (currículo enviado pelo candidato e servido ao recrutador)
+# https://docs.djangoproject.com/en/6.1/topics/files/
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# Inteligência artificial (mesmo formato do ai_integ: endpoint compatível com OpenAI)
+# A chave fica no .env; nada de credencial no código.
+
+AI_API_KEY = os.getenv('AI_API_KEY') or os.getenv('API_KEY', '')
+AI_BASE_URL = os.getenv('AI_BASE_URL') or os.getenv('BASE_URL', '')
+AI_MODEL = os.getenv('AI_MODEL', 'deepseek-v4.1-flash')
+EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'text-embedding-3-small')
+
+# Modo offline determinístico (testes e demonstração sem gastar tokens)
+KNOWLEDGE_FAKE_AI = os.getenv('KNOWLEDGE_FAKE_AI', '0') == '1'
+# Se definido, a reindexação via API exige o header X-Reindex-Token
+KNOWLEDGE_REINDEX_TOKEN = os.getenv('KNOWLEDGE_REINDEX_TOKEN', '')
+
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_RATES': {
+        'knowledge-chat': os.getenv('KNOWLEDGE_CHAT_RATE', '30/min'),
+        'knowledge-reindex': os.getenv('KNOWLEDGE_REINDEX_RATE', '6/hour'),
+    },
+}
 
 
 # Email

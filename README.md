@@ -19,12 +19,41 @@ O projeto foi pensado para ser reutilizável: qualquer pessoa pode clonar o repo
 ### Principais Funcionalidades
 
 - Portfólio profissional online e interativo.
-- Assistente de IA para responder perguntas sobre experiências profissionais e habilidades.
+- Currículo em PDF ou DOCX anexado ao perfil, disponível para visualizar e baixar.
+- Assistente de IA para responder perguntas sobre experiências profissionais e habilidades,
+  sempre com citação da fonte consultada.
+- Conversa com continuidade: a sessão é retomada pelo `session_id`.
 - Informações profissionais estruturadas e armazenadas em banco de dados.
 - Instruções de IA configuráveis (system prompt).
 - API REST para comunicação entre frontend e backend.
 - Estados interativos do avatar (ocioso, pensando, escrevendo e falando).
 - Perfil, projetos, formação acadêmica e certificações personalizáveis.
+
+### Currículo e assistente (RAG)
+
+O currículo anexado ao perfil e as seções do banco viram uma base de conhecimento única.
+O backend extrai o texto, divide em trechos, gera embeddings e guarda o índice no próprio
+banco. A busca é híbrida (vetor + lexical + expressão literal) e a resposta é travada no
+contexto: se a informação não estiver no currículo, o assistente recusa em vez de inventar.
+
+Endpoints principais:
+
+| Método | Rota | Para que serve |
+|--------|------|----------------|
+| GET | `/api/v1/portfolio/` | perfil, seções, currículo e estado do assistente numa chamada |
+| GET | `/api/v1/knowledge/status/` | estado do índice |
+| POST | `/api/v1/knowledge/chat/` | pergunta com `session_id` opcional |
+| GET | `/api/v1/knowledge/chat/<session>/` | histórico da conversa |
+| POST | `/api/v1/knowledge/reindex/` | reconstrói o índice |
+| GET | `/api/v1/profile_cv/<id>/cv/` | visualiza o currículo; `?download=1` baixa |
+
+Construção do índice:
+
+    uv run python manage.py knowledge_reindex
+    uv run python manage.py knowledge_reindex --status
+
+O desenho completo, as decisões e as limitações estão em
+[docs/arquitetura-rag.md](docs/arquitetura-rag.md).
 
 ### Tecnologias Utilizadas
 
@@ -33,8 +62,11 @@ O projeto foi pensado para ser reutilizável: qualquer pessoa pode clonar o repo
 - Python
 - Django
 - Django REST Framework
+- MySQL (mysqlclient)
 - PostgreSQL (planejado)
 - OpenAI API / DeepSeek API
+- Embeddings e busca híbrida para o RAG (`text-embedding-3-small`)
+- pypdf e python-docx (extração do currículo)
 
 #### Frontend
 
@@ -137,12 +169,42 @@ The project is designed to be reusable: anyone can clone the repository, customi
 ### Main Features
 
 - Interactive online professional portfolio.
-- AI assistant for answering questions about professional experience and skills.
+- CV in PDF or DOCX attached to the profile, available to view and download.
+- AI assistant for answering questions about professional experience and skills, always
+  citing the source it used.
+- Conversation continuity: the session is resumed through the `session_id`.
 - Structured professional information stored in a database.
 - Configurable AI instructions (system prompt).
 - REST API for communication between frontend and backend.
 - Interactive avatar states (idle, thinking, typing, speaking).
 - Customizable profile, projects, education, and certifications.
+
+### CV and assistant (RAG)
+
+The CV attached to the profile and the database sections become a single knowledge base.
+The backend extracts the text, splits it into chunks, generates embeddings, and keeps the
+index inside the database. Retrieval is hybrid (vector + lexical + literal phrase) and the
+answer is grounded in the context: if the information is not in the CV, the assistant
+refuses instead of making it up.
+
+Main endpoints:
+
+| Method | Route | Purpose |
+|--------|-------|---------|
+| GET | `/api/v1/portfolio/` | profile, sections, CV, and assistant state in one call |
+| GET | `/api/v1/knowledge/status/` | index state |
+| POST | `/api/v1/knowledge/chat/` | question with optional `session_id` |
+| GET | `/api/v1/knowledge/chat/<session>/` | conversation history |
+| POST | `/api/v1/knowledge/reindex/` | rebuild the index |
+| GET | `/api/v1/profile_cv/<id>/cv/` | view the CV; `?download=1` downloads it |
+
+Building the index:
+
+    uv run python manage.py knowledge_reindex
+    uv run python manage.py knowledge_reindex --status
+
+The full design, decisions, and limitations are in
+[docs/arquitetura-rag.md](docs/arquitetura-rag.md).
 
 ### Technology Stack
 
@@ -151,8 +213,11 @@ The project is designed to be reusable: anyone can clone the repository, customi
 - Python
 - Django
 - Django REST Framework
+- MySQL (mysqlclient)
 - PostgreSQL (planned)
 - OpenAI API / DeepSeek API
+- Embeddings and hybrid search for RAG (`text-embedding-3-small`)
+- pypdf and python-docx (CV extraction)
 
 #### Frontend
 

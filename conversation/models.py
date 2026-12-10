@@ -13,6 +13,12 @@ class Conversation(models.Model):
     )
     question = models.TextField(verbose_name='Pergunta: ')
     answer = models.TextField(verbose_name='Resposta: ', blank=True)
+    source_refs = models.JSONField(
+        verbose_name='Fontes Consultadas: ',
+        default=list,
+        blank=True,
+        help_text='Trechos do currículo usados na resposta.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
