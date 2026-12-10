@@ -287,6 +287,11 @@ MAILERS = {
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = os.getenv('DJANGO_SSL_REDIRECT', '1') == '1'
+    # A sonda de saúde fala HTTP direto com o gunicorn dentro do container,
+    # então fica fora do redirect para HTTPS. O Django compara sem a barra inicial.
+    SECURE_REDIRECT_EXEMPT = [
+        rf'^{URL_PREFIX}/api/health/$' if URL_PREFIX else r'^api/health/$',
+    ]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     X_FRAME_OPTIONS = 'DENY'

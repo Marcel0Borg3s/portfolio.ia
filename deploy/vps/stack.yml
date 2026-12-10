@@ -33,18 +33,18 @@ services:
       - db_root_password
     networks:
       - internal
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -u root -p"$$(cat /run/secrets/db_root_password)"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
     deploy:
       replicas: 1
       restart_policy:
         condition: any
-      healthcheck:
-        test:
-          - CMD-SHELL
-          - mysqladmin ping -h 127.0.0.1 -u root -p"$$(cat /run/secrets/db_root_password)"
-        interval: 15s
-        timeout: 5s
-        retries: 10
-        start_period: 45s
 
   api:
     image: portfolio-api:latest
@@ -71,6 +71,14 @@ services:
       - media:/app/media
     networks:
       - internal
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:8010/portifolio_mb/api/health/ || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     deploy:
       replicas: 1
       restart_policy:
@@ -79,14 +87,6 @@ services:
       update_config:
         order: start-first
         failure_action: rollback
-      healthcheck:
-        test:
-          - CMD-SHELL
-          - curl -fsS http://127.0.0.1:8010/portifolio_mb/api/health/ || exit 1
-        interval: 30s
-        timeout: 5s
-        retries: 3
-        start_period: 60s
 
   web:
     image: portfolio-web:latest
