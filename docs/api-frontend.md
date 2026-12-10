@@ -78,7 +78,8 @@ requisição (chat, reindex, upload do currículo) são tipados no OpenAPI.
   },
   "sections": {
     "experience": [
-      { "id": "...", "profissional_exp": "LMP Certificações, abr/2024 a set/2026...", "created_at": "...", "updated_at": "..." }
+      { "id": "...", "profissional_exp": "LMP Certificações, abr/2024 a set/2026...", "priority": 30,
+        "created_at": "...", "updated_at": "..." }
     ],
     "education": [
       { "id": "...", "institution": "Anhanguera Educacional", "course": "Gestão de Recursos Humanos",
@@ -92,7 +93,7 @@ requisição (chat, reindex, upload do currículo) são tipados no OpenAPI.
     "projects": [
       { "id": "...", "title": "Havya Control", "description": "Sistema web de controle de processos...",
         "technologies": "Python, Django, PostgreSQL, APIs REST", "repository_url": "",
-        "deploy_url": "", "is_featured": true, "created_at": "...", "updated_at": "..." }
+        "deploy_url": "", "is_featured": true, "priority": 20, "created_at": "...", "updated_at": "..." }
     ],
     "certifications": [
       { "id": "...", "name": "Python", "issuer": "IFMG", "issue_date": null,
@@ -133,6 +134,9 @@ Regras de renderização:
   `download_url` no de download. O campo `cv_file` do perfil é somente escrita.
 - `experience`, `skills` e `projects` são textos corridos por item: renderize como
   card ou lista, sem tentar quebrar em campos que não existem.
+- A ordem das listas já vem da API. Em `experience` e `projects` o campo `priority`
+  (maior primeiro) define a ordem de interesse, e nos projetos `is_featured` vem antes.
+  O dono do portfólio reordena no admin, sem tocar no front.
 - `education` tem campos separados (`course`, `institution`, `level`,
   `start_year`, `end_year`, `description`); `end_year` nulo significa em andamento.
 - `projects.is_featured` marca o que vai para o topo.

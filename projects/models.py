@@ -15,13 +15,18 @@ class Project(models.Model):
     repository_url = models.URLField(verbose_name='Repositório (opcional): ', blank=True)
     deploy_url = models.URLField(verbose_name='Deploy (opcional): ', blank=True)
     is_featured = models.BooleanField(verbose_name='Destaque: ', default=False)
+    priority = models.PositiveSmallIntegerField(
+        verbose_name='Prioridade (maior aparece primeiro): ',
+        default=0,
+        help_text='Ordena os projetos pelo interesse, depois do destaque.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = 'Projeto'
         verbose_name_plural = 'Projetos'
-        ordering = ['-is_featured', '-created_at']
+        ordering = ['-is_featured', '-priority', '-created_at']
 
     def __str__(self):
         return self.title
