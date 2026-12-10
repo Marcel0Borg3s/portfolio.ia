@@ -84,7 +84,7 @@ O handoff completo, campo por campo e estado por estado, está em
 
 #### Frontend
 
-- React, TypeScript e Tailwind CSS (projeto separado, em `portfolio_web`)
+- React, TypeScript e Tailwind CSS (projeto separado: [portfolio_web](https://github.com/Marcel0Borg3s/portfolio_web))
 - Chat com sessão, sugestões de pergunta e citação de fontes
 - Integração com a API REST
 
@@ -262,7 +262,7 @@ The full handoff, field by field and state by state, is in
 
 #### Frontend
 
-- React, TypeScript, and Tailwind CSS (separate project, in `portfolio_web`)
+- React, TypeScript, and Tailwind CSS (separate project: [portfolio_web](https://github.com/Marcel0Borg3s/portfolio_web))
 - Chat with session, question suggestions, and source citations
 - REST API integration
 

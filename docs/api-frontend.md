@@ -93,7 +93,9 @@ requisição (chat, reindex, upload do currículo) são tipados no OpenAPI.
     "projects": [
       { "id": "...", "title": "Havya Control", "description": "Sistema web de controle de processos...",
         "technologies": "Python, Django, PostgreSQL, APIs REST", "repository_url": "",
-        "deploy_url": "", "is_featured": true, "priority": 20, "created_at": "...", "updated_at": "..." }
+        "deploy_url": "", "secondary_url": "https://github.com/Marcel0Borg3s/portfolio_web",
+        "secondary_label": "Frontend", "is_featured": true, "priority": 20,
+        "created_at": "...", "updated_at": "..." }
     ],
     "certifications": [
       { "id": "...", "name": "Python", "issuer": "IFMG", "issue_date": null,
@@ -139,7 +141,9 @@ Regras de renderização:
   O dono do portfólio reordena no admin, sem tocar no front.
 - `education` tem campos separados (`course`, `institution`, `level`,
   `start_year`, `end_year`, `description`); `end_year` nulo significa em andamento.
-- `projects.is_featured` marca o que vai para o topo.
+- `projects.is_featured` marca o que vai para o topo e `priority` ordena o resto.
+- Cada projeto pode trazer `repository_url`, `deploy_url` e `secondary_url` com
+  `secondary_label`; renderize cada um como link quando existir.
 - `certifications.issue_date` pode ser nulo.
 
 ## Conversa

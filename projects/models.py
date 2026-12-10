@@ -14,6 +14,16 @@ class Project(models.Model):
     )
     repository_url = models.URLField(verbose_name='Repositório (opcional): ', blank=True)
     deploy_url = models.URLField(verbose_name='Deploy (opcional): ', blank=True)
+    secondary_url = models.URLField(
+        verbose_name='Link secundário (opcional): ',
+        blank=True,
+        help_text='Segundo endereço do projeto, como o repositório do frontend.',
+    )
+    secondary_label = models.CharField(
+        max_length=40,
+        verbose_name='Rótulo do link secundário: ',
+        blank=True,
+    )
     is_featured = models.BooleanField(verbose_name='Destaque: ', default=False)
     priority = models.PositiveSmallIntegerField(
         verbose_name='Prioridade (maior aparece primeiro): ',
