@@ -13,3 +13,6 @@ wheels/
 
 # Mídia enviada em runtime (currículos)
 media/
+
+# Coletados no deploy
+staticfiles/

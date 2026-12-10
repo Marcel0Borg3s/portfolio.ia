@@ -36,5 +36,6 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'knowledge-chat': '1000/min',
         'knowledge-reindex': '1000/min',
+        'knowledge-read': '1000/min',
     },
 }

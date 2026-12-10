@@ -22,12 +22,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('DB_SECRET_KEY')
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or os.getenv('DB_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = []
+# Hosts e origens autorizadas (o frontend roda em outro projeto e outra porta)
+ALLOWED_HOSTS = [host for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if host]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin for origin in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if origin
+]
+
+# CORS: só as origens do frontend, nunca "*" com credenciais.
+CORS_ALLOWED_ORIGINS = [
+    origin
+    for origin in os.getenv(
+        'DJANGO_CORS_ORIGINS',
+        'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000',
+    ).split(',')
+    if origin
+]
+CORS_ALLOW_ALL_ORIGINS = os.getenv('DJANGO_CORS_ALLOW_ALL', '0') == '1'
+CORS_ALLOW_CREDENTIALS = False
 
 
 # Application definition
@@ -41,6 +58,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'rest_framework',
+    'corsheaders',
+    'drf_spectacular',
 
     'profile_cv',
     'experience',
@@ -55,6 +74,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -133,6 +153,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Media (currículo enviado pelo candidato e servido ao recrutador)
@@ -156,10 +177,33 @@ KNOWLEDGE_FAKE_AI = os.getenv('KNOWLEDGE_FAKE_AI', '0') == '1'
 KNOWLEDGE_REINDEX_TOKEN = os.getenv('KNOWLEDGE_REINDEX_TOKEN', '')
 
 REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Leitura pública; escrita só para staff (o dono do portfólio edita no admin).
+    'DEFAULT_PERMISSION_CLASSES': ['core.permissions.IsStaffOrReadOnly'],
     'DEFAULT_THROTTLE_RATES': {
         'knowledge-chat': os.getenv('KNOWLEDGE_CHAT_RATE', '30/min'),
         'knowledge-reindex': os.getenv('KNOWLEDGE_REINDEX_RATE', '6/hour'),
+        'knowledge-read': os.getenv('KNOWLEDGE_READ_RATE', '120/min'),
     },
+}
+
+# OpenAPI: o projeto de frontend gera tipos e clientes a partir daqui.
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'portfolio.ia API',
+    'DESCRIPTION': (
+        'API do portfólio com assistente de IA. Leitura e chat são públicos; '
+        'escrita exige usuário staff (admin do Django).'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SCHEMA_PATH_PREFIX': '/api/v1',
+    'COMPONENT_SPLIT_REQUEST': True,
+    'TAGS': [
+        {'name': 'portfolio', 'description': 'Payload único da página do recrutador'},
+        {'name': 'chat', 'description': 'Conversa com continuidade'},
+        {'name': 'knowledge', 'description': 'Estado e reconstrução do índice'},
+        {'name': 'curriculo', 'description': 'Perfil e arquivo do currículo'},
+    ],
 }
 
 
@@ -171,3 +215,13 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Produção (DJANGO_DEBUG=0): HTTPS no proxy, cookies seguros e sem redirect
+# automático quando o TLS termina no Traefik/nginx.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = os.getenv('DJANGO_SSL_REDIRECT', '1') == '1'
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    X_FRAME_OPTIONS = 'DENY'

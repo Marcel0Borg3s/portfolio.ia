@@ -13,6 +13,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         model = Profile
         fields = '__all__'
         read_only_fields = ('cv_updated_at',)
+        extra_kwargs = {'cv_file': {'write_only': True}}
 
     def get_cv(self, obj) -> dict:
         """URLs prontas para o card do currículo (visualizar e baixar)."""

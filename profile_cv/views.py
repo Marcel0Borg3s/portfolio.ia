@@ -3,6 +3,8 @@ import mimetypes
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
@@ -38,6 +40,22 @@ class ProfileCVFileView(APIView):
     authentication_classes: list = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        tags=['curriculo'],
+        parameters=[
+            OpenApiParameter(
+                name='download',
+                type=bool,
+                location=OpenApiParameter.QUERY,
+                description='1 ou true força o download como anexo.',
+            )
+        ],
+        responses={200: OpenApiTypes.BINARY, 404: OpenApiTypes.OBJECT},
+        description=(
+            'Entrega o currículo anexado ao perfil: inline para leitura no navegador '
+            '(PDF) e como anexo com ?download=1.'
+        ),
+    )
     def get(self, request, pk):
         profile = get_object_or_404(Profile, pk=pk)
         if not profile.cv_file:

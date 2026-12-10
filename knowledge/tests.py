@@ -18,8 +18,10 @@ import unittest
 import uuid
 from pathlib import Path
 
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
 
 from conversation.models import Conversation
 from education.models import Education
@@ -315,6 +317,8 @@ class ApiTests(TestCase):
         self.assertIn(f'/api/v1/profile_cv/{self.profile.pk}/cv/', payload['cv']['view_url'])
 
     def test_profile_rejects_unsupported_cv_format(self):
+        owner = get_user_model().objects.create_user('owner', password='x', is_staff=True)
+        self.client.force_login(owner)
         response = self.client.post(
             '/api/v1/profile_cv/',
             {
@@ -394,3 +398,92 @@ class LiveRagTests(TestCase):
             self.assertEqual(Conversation.objects.filter(session_id=session_id).count(), 3)
 
         ai._embedder_for.cache_clear()
+
+
+class PermissionsTests(TestCase):
+    """Leitura pública, escrita só para staff."""
+
+    def setUp(self):
+        self.owner = get_user_model().objects.create_user(
+            'owner', password='x', is_staff=True
+        )
+
+    def test_anonymous_can_read(self):
+        Skill.objects.create(name='Python')
+        self.assertEqual(self.client.get('/api/v1/skills/').status_code, 200)
+
+    def test_anonymous_cannot_write(self):
+        response = self.client.post('/api/v1/skills/', {'name': 'Go'})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Skill.objects.exists())
+
+    def test_staff_can_write(self):
+        self.client.force_login(self.owner)
+        response = self.client.post('/api/v1/skills/', {'name': 'Go'})
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(Skill.objects.filter(name='Go').exists())
+
+    def test_conversation_and_aiconfiguration_are_admin_only(self):
+        self.assertEqual(self.client.get('/api/v1/conversation/').status_code, 403)
+        self.assertEqual(self.client.get('/api/v1/aiconfiguration/').status_code, 403)
+
+    def test_staff_uploads_cv_and_profile_answer_hides_file_field(self):
+        profile = make_profile(with_cv=None)
+        client = APIClient()
+        client.force_authenticate(self.owner)
+        response = client.patch(
+            f'/api/v1/profile_cv/{profile.pk}/',
+            {'cv_file': SimpleUploadedFile('cv2.txt', b'Python Django')},
+            format='multipart',
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertNotIn('cv_file', payload)
+        self.assertTrue(payload['cv']['available'])
+        self.assertIsNotNone(payload['cv_updated_at'])
+        profile.refresh_from_db()
+        self.assertTrue(profile.cv_file.name.endswith('cv2.txt'))
+
+
+class CorsTests(TestCase):
+    """O frontend roda em outro projeto e outra porta."""
+
+    def test_allowed_origin_receives_header(self):
+        response = self.client.get('/api/health/', HTTP_ORIGIN='http://localhost:5173')
+        self.assertEqual(response['Access-Control-Allow-Origin'], 'http://localhost:5173')
+
+    def test_unknown_origin_receives_no_header(self):
+        response = self.client.get('/api/health/', HTTP_ORIGIN='http://invasor.example')
+        self.assertNotIn('Access-Control-Allow-Origin', response)
+
+    def test_preflight_for_chat(self):
+        response = self.client.options(
+            '/api/v1/knowledge/chat/',
+            HTTP_ORIGIN='http://localhost:5173',
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD='POST',
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS='content-type',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('POST', response['Access-Control-Allow-Methods'])
+        self.assertIn('content-type', response['Access-Control-Allow-Headers'].lower())
+
+
+class ContractTests(TestCase):
+    """Health, schema OpenAPI e documentação: o contrato do frontend."""
+
+    def test_health(self):
+        response = self.client.get('/api/health/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['status'], 'ok')
+
+    def test_openapi_schema_is_generated(self):
+        response = self.client.get('/api/schema/')
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn('portfolio.ia API', content)
+        self.assertIn('/api/v1/portfolio/', content)
+        self.assertIn('/api/v1/knowledge/chat/', content)
+
+    def test_swagger_and_redoc_pages(self):
+        self.assertEqual(self.client.get('/api/docs/').status_code, 200)
+        self.assertEqual(self.client.get('/api/redoc/').status_code, 200)

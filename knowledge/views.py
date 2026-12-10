@@ -15,6 +15,8 @@ import logging
 
 from django.conf import settings
 from django.urls import reverse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -51,6 +53,10 @@ class ReindexRateThrottle(AnonRateThrottle):
     scope = 'knowledge-reindex'
 
 
+class ReadRateThrottle(AnonRateThrottle):
+    scope = 'knowledge-read'
+
+
 def _current_profile() -> Profile | None:
     return Profile.objects.order_by('created_at').first()
 
@@ -68,7 +74,13 @@ class KnowledgeStatusView(APIView):
 
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ReadRateThrottle]
 
+    @extend_schema(
+        tags=['knowledge'],
+        responses={200: OpenApiTypes.OBJECT},
+        description='Estado do índice, seções indexadas, estado da IA e links do currículo.',
+    )
     def get(self, request):
         profile = _current_profile()
         payload = index.index_status()
@@ -83,6 +95,16 @@ class ReindexAPIView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [ReindexRateThrottle]
 
+    @extend_schema(
+        tags=['knowledge'],
+        request=ReindexRequestSerializer,
+        responses={200: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT, 503: OpenApiTypes.OBJECT},
+        description=(
+            'Reconstrói o índice. Sem force, reaproveita o resultado anterior quando o '
+            'conteúdo não mudou. Com KNOWLEDGE_REINDEX_TOKEN definido, exige o header '
+            'X-Reindex-Token.'
+        ),
+    )
     def post(self, request):
         if not _reindex_allowed(request):
             return Response(
@@ -120,6 +142,15 @@ class ChatAPIView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [ChatRateThrottle]
 
+    @extend_schema(
+        tags=['chat'],
+        request=ChatRequestSerializer,
+        responses={200: OpenApiTypes.OBJECT, 400: OpenApiTypes.OBJECT, 503: OpenApiTypes.OBJECT},
+        description=(
+            'Responde a pergunta com base no currículo e devolve as fontes. Sem session_id, '
+            'cria uma sessão nova; com session_id, continua a conversa.'
+        ),
+    )
     def post(self, request):
         serializer = ChatRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -157,6 +188,11 @@ class ChatSessionAPIView(APIView):
     authentication_classes: list = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        tags=['chat'],
+        responses={200: OpenApiTypes.OBJECT, 404: OpenApiTypes.OBJECT},
+        description='Histórico da sessão, com pergunta, resposta e fontes de cada turno.',
+    )
     def get(self, request, session_id):
         if not Conversation.objects.filter(session_id=session_id).exists():
             return Response(
@@ -167,6 +203,11 @@ class ChatSessionAPIView(APIView):
         payload['cv'] = cv_links(request, _current_profile())
         return Response(payload)
 
+    @extend_schema(
+        tags=['chat'],
+        responses={204: None, 404: OpenApiTypes.OBJECT},
+        description='Encerra a sessão e apaga o histórico dela.',
+    )
     def delete(self, request, session_id):
         deleted = rag.clear_session(session_id)
         if deleted == 0:
@@ -186,7 +227,16 @@ class PortfolioOverviewAPIView(APIView):
 
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ReadRateThrottle]
 
+    @extend_schema(
+        tags=['portfolio'],
+        responses={200: OpenApiTypes.OBJECT},
+        description=(
+            'Payload único da página do recrutador: perfil, seções, currículo para '
+            'visualizar e baixar, e estado do assistente.'
+        ),
+    )
     def get(self, request):
         context = {'request': request}
         profile = _current_profile()
@@ -244,7 +294,13 @@ class KnowledgeSourcesAPIView(APIView):
 
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ReadRateThrottle]
 
+    @extend_schema(
+        tags=['knowledge'],
+        responses={200: OpenApiTypes.OBJECT},
+        description='Seções indexadas com a contagem de trechos de cada uma.',
+    )
     def get(self, request):
         from knowledge.models import KnowledgeSource
 

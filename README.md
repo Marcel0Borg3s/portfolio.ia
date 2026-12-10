@@ -55,6 +55,19 @@ Construção do índice:
 O desenho completo, as decisões e as limitações estão em
 [docs/arquitetura-rag.md](docs/arquitetura-rag.md).
 
+### Frontend em projeto separado
+
+O frontend vive em outro repositório e outra origem. O backend já entrega o necessário
+para começar:
+
+- CORS liberado para as origens de desenvolvimento (`DJANGO_CORS_ORIGINS`);
+- contrato OpenAPI em `/api/schema/`, Swagger em `/api/docs/` e ReDoc em `/api/redoc/`;
+- `GET /api/health/` para o front checar a conexão;
+- leitura e chat públicos, escrita só para usuário staff.
+
+O handoff completo, campo por campo e estado por estado, está em
+[docs/api-frontend.md](docs/api-frontend.md).
+
 ### Tecnologias Utilizadas
 
 #### Backend
@@ -205,6 +218,19 @@ Building the index:
 
 The full design, decisions, and limitations are in
 [docs/arquitetura-rag.md](docs/arquitetura-rag.md).
+
+### Separate frontend project
+
+The frontend lives in another repository and another origin. The backend already ships
+what it needs to start:
+
+- CORS allowed for the development origins (`DJANGO_CORS_ORIGINS`);
+- OpenAPI contract at `/api/schema/`, Swagger at `/api/docs/`, ReDoc at `/api/redoc/`;
+- `GET /api/health/` for the frontend to check connectivity;
+- public read and chat, writes restricted to a staff user.
+
+The full handoff, field by field and state by state, is in
+[docs/api-frontend.md](docs/api-frontend.md).
 
 ### Technology Stack
 
