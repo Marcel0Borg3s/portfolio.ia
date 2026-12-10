@@ -1,0 +1,141 @@
+# Publicação no havya.systems/portifolio_mb (Swarm + Traefik já existentes).
+#
+# Segredos (criar antes, sem arquivo em disco):
+#   openssl rand -base64 24 | docker secret create portifolio_db_password -
+#   openssl rand -base64 24 | docker secret create portifolio_db_root_password -
+#   openssl rand -base64 48 | docker secret create portifolio_django_secret_key -
+#   openssl rand -hex 24    | docker secret create portifolio_reindex_token -
+#   grep -oP '^AI_API_KEY=\K.*' .env | docker secret create portifolio_ai_api_key -
+#
+# Imagens (build na própria VPS, sem registry):
+#   docker build -t portfolio-api:latest .
+#   docker build -t portfolio-web:latest --build-arg VITE_BASE=/portifolio_mb/ \
+#       --build-arg VITE_API_URL=/portifolio_mb ../portfolio_web
+#
+# Subir: docker stack deploy -c deploy/vps/stack.yml portifolio
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: portfolio
+      MYSQL_USER: portfolio
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    secrets:
+      - db_password
+      - db_root_password
+    networks:
+      - internal
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      healthcheck:
+        test:
+          - CMD-SHELL
+          - mysqladmin ping -h 127.0.0.1 -u root -p"$$(cat /run/secrets/db_root_password)"
+        interval: 15s
+        timeout: 5s
+        retries: 10
+        start_period: 45s
+
+  api:
+    image: portfolio-api:latest
+    environment:
+      DB_NAME: portfolio
+      DB_USER: portfolio
+      DB_HOST: db
+      DB_PORT: "3306"
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: havya.systems,www.havya.systems
+      DJANGO_SSL_REDIRECT: "1"
+      DJANGO_HSTS_SECONDS: "0"
+      URL_PREFIX: portifolio_mb
+      GUNICORN_WORKERS: "3"
+      AI_BASE_URL: https://opencode.ai/inference/go/openai/v1
+      AI_MODEL: deepseek-v4.1-flash
+      EMBEDDING_MODEL: text-embedding-3-small
+    secrets:
+      - db_password
+      - django_secret_key
+      - ai_api_key
+      - reindex_token
+    volumes:
+      - media:/app/media
+    networks:
+      - internal
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+      update_config:
+        order: start-first
+        failure_action: rollback
+      healthcheck:
+        test:
+          - CMD-SHELL
+          - curl -fsS http://127.0.0.1:8010/portifolio_mb/api/health/ || exit 1
+        interval: 30s
+        timeout: 5s
+        retries: 3
+        start_period: 60s
+
+  web:
+    image: portfolio-web:latest
+    environment:
+      APP_PREFIX: /portifolio_mb
+      API_UPSTREAM: api:8010
+      APP_REDIRECT: "location = /portifolio_mb { return 301 /portifolio_mb/; }"
+    networks:
+      - internal
+      - traefik_public
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=traefik_public
+        - traefik.http.routers.portfolio.rule=(Host(`havya.systems`) || Host(`www.havya.systems`)) && PathPrefix(`/portifolio_mb`)
+        - traefik.http.routers.portfolio.entrypoints=websecure
+        - traefik.http.routers.portfolio.tls.certresolver=cloudflare
+        - traefik.http.routers.portfolio.priority=50
+        - traefik.http.services.portfolio.loadbalancer.server.port=80
+        - traefik.http.services.portfolio.loadbalancer.healthcheck.path=/healthz
+        - traefik.http.services.portfolio.loadbalancer.healthcheck.interval=30s
+        - traefik.http.services.portfolio.loadbalancer.healthcheck.timeout=5s
+
+volumes:
+  db_data:
+  media:
+
+secrets:
+  db_password:
+    external: true
+    name: portifolio_db_password
+  db_root_password:
+    external: true
+    name: portifolio_db_root_password
+  django_secret_key:
+    external: true
+    name: portifolio_django_secret_key
+  ai_api_key:
+    external: true
+    name: portifolio_ai_api_key
+  reindex_token:
+    external: true
+    name: portifolio_reindex_token
+
+networks:
+  internal:
+    driver: overlay
+  traefik_public:
+    external: true
