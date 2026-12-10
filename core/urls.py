@@ -6,7 +6,9 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, Spec
 
 from core.views import health
 
-urlpatterns = [
+# Rotas do projeto. Com URL_PREFIX definido (ex.: "portifolio_mb"), tudo fica sob
+# esse subcaminho e o reverse() devolve a URL já com o prefixo.
+patterns = [
     path('admin/', admin.site.urls),
 
     path('api/v1/', include('profile_cv.urls')),
@@ -28,4 +30,9 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    patterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+if settings.URL_PREFIX:
+    urlpatterns = [path(f'{settings.URL_PREFIX}/', include(patterns))]
+else:
+    urlpatterns = patterns

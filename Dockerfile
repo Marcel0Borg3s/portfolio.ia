@@ -40,6 +40,6 @@ ENV PATH="/opt/venv/bin:${PATH}"
 EXPOSE 8010
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD curl -fsS http://127.0.0.1:8010/api/health/ || exit 1
+    CMD curl -fsS "http://127.0.0.1:8010${URL_PREFIX}/api/health/" || exit 1
 
 ENTRYPOINT ["sh", "deploy/entrypoint.sh"]

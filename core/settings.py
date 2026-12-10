@@ -21,11 +21,30 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _secret(name: str, default: str | None = None) -> str | None:
+    """Segredo de /run/secrets/<nome> (Docker/Swarm) ou da variável de ambiente.
+
+    Com Swarm, o segredo nunca aparece em `docker inspect` nem no ambiente do processo.
+    """
+    path = Path('/run/secrets') / name.lower()
+    try:
+        if path.is_file():
+            return path.read_text(encoding='utf-8').strip()
+    except OSError:
+        pass
+    return os.getenv(name, default)
+
+
+# Prefixo de URL para servir o projeto em um subcaminho (ex.: /portifolio_mb).
+# Vazio = raiz do domínio. O urls.py usa este valor.
+URL_PREFIX = os.getenv('URL_PREFIX', '').strip('/')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or os.getenv('DB_SECRET_KEY')
+SECRET_KEY = _secret('DJANGO_SECRET_KEY') or _secret('DB_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
@@ -93,6 +112,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Serve os estáticos do admin direto do gunicorn: dispensa volume/nginx só para isso
+    # e funciona igual na raiz ou em subcaminho (respeita o STATIC_URL).
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -125,15 +147,15 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {    
-'default': {        
-'ENGINE': 'django.db.backends.mysql',        
-'NAME': os.getenv('DB_NAME'),        
-'USER': os.getenv('DB_USER'),        
-'PASSWORD': os.getenv('DB_PASSWORD'),        
-'HOST': os.getenv('DB_HOST'),        
-'PORT': os.getenv('DB_PORT'),    
-}
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': _secret('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
+    }
 }
 
 
@@ -171,21 +193,26 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = f'/{URL_PREFIX}/static/' if URL_PREFIX else 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
 
 
 # Media (currículo enviado pelo candidato e servido ao recrutador)
 # https://docs.djangoproject.com/en/6.1/topics/files/
 
-MEDIA_URL = '/media/'
+MEDIA_URL = f'/{URL_PREFIX}/media/' if URL_PREFIX else '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Inteligência artificial (mesmo formato do ai_integ: endpoint compatível com OpenAI)
 # A chave fica no .env; nada de credencial no código.
 
-AI_API_KEY = os.getenv('AI_API_KEY') or os.getenv('API_KEY', '')
+AI_API_KEY = _secret('AI_API_KEY') or os.getenv('AI_API_KEY') or os.getenv('API_KEY', '')
 AI_BASE_URL = os.getenv('AI_BASE_URL') or os.getenv('BASE_URL', '')
 AI_MODEL = os.getenv('AI_MODEL', 'deepseek-v4.1-flash')
 EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'text-embedding-3-small')
@@ -193,7 +220,9 @@ EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'text-embedding-3-small')
 # Modo offline determinístico (testes e demonstração sem gastar tokens)
 KNOWLEDGE_FAKE_AI = os.getenv('KNOWLEDGE_FAKE_AI', '0') == '1'
 # Se definido, a reindexação via API exige o header X-Reindex-Token
-KNOWLEDGE_REINDEX_TOKEN = os.getenv('KNOWLEDGE_REINDEX_TOKEN', '')
+KNOWLEDGE_REINDEX_TOKEN = _secret('KNOWLEDGE_REINDEX_TOKEN') or os.getenv(
+    'KNOWLEDGE_REINDEX_TOKEN', ''
+)
 
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
