@@ -6,15 +6,15 @@
 
 ## Português
 
-Um portfólio pessoal open source, integrado com inteligência artificial, que vai além de um currículo online tradicional.
+Um portfólio profissional que funciona como currículo vivo. Em vez de uma página estática, o recrutador encontra o arquivo do currículo para ler e baixar, as seções do perfil organizadas e um assistente que responde perguntas sobre a trajetória do candidato, sempre citando de onde tirou a informação.
 
-O projeto oferece um perfil profissional interativo, no qual visitantes podem fazer perguntas sobre a trajetória, experiências, habilidades técnicas, formação acadêmica e projetos do desenvolvedor por meio de um assistente com IA.
+A ideia é simples e aberta: quem clonar o projeto sobe o próprio currículo, a IA lê o arquivo e as seções cadastradas, e qualquer pessoa pode ter um portfólio com IA no ar. Este repositório é o backend; o frontend é um projeto separado, também aberto.
 
-### Sobre o Projeto
+O que o recrutador vê:
 
-O objetivo é construir um currículo digital dinâmico, com um assistente de inteligência artificial integrado, capaz de responder a perguntas profissionais com base em informações estruturadas do perfil e instruções previamente configuradas.
-
-O projeto foi pensado para ser reutilizável: qualquer pessoa pode clonar o repositório, personalizar suas próprias informações, configurar seu provedor de IA e publicar seu próprio portfólio inteligente.
+- o currículo em PDF ou DOCX, com botão de abrir e de baixar;
+- perfil, experiências, formação, competências, projetos e certificações, na ordem de interesse definida pelo dono do portfólio;
+- o assistente em destaque, fixo na lateral no desktop e na barra inferior no celular, que responde apenas com base no currículo e avisa quando a resposta não está lá.
 
 ### Principais Funcionalidades
 
@@ -26,7 +26,8 @@ O projeto foi pensado para ser reutilizável: qualquer pessoa pode clonar o repo
 - Informações profissionais estruturadas e armazenadas em banco de dados.
 - Instruções de IA configuráveis (system prompt).
 - API REST para comunicação entre frontend e backend.
-- Estados interativos do avatar (ocioso, pensando, escrevendo e falando).
+- Personagem do assistente com estados de ocioso, pensando e digitando.
+- Ordem de interesse configurável nas experiências e nos projetos, sem tocar no código.
 - Perfil, projetos, formação acadêmica e certificações personalizáveis.
 
 ### Currículo e assistente (RAG)
@@ -83,14 +84,13 @@ O handoff completo, campo por campo e estado por estado, está em
 
 #### Frontend
 
-- HTML, CSS e JavaScript
-- Interface com avatar interativo
-- Integração com API REST
+- React, TypeScript e Tailwind CSS (projeto separado, em `portfolio_web`)
+- Chat com sessão, sugestões de pergunta e citação de fontes
+- Integração com a API REST
 
 #### Infraestrutura
 
 - Git e GitHub
-- Docker
 - Linux
 - uv (gerenciamento de dependências e ambiente)
 - Configurações por variáveis de ambiente
@@ -129,6 +129,20 @@ Execute as migrações do banco de dados:
 Inicie o servidor de desenvolvimento:
 
     uv run python manage.py runserver
+
+Depois de cadastrar o perfil e anexar o currículo no admin, construa o índice:
+
+    uv run python manage.py knowledge_reindex
+
+### Montagem assistida por IA
+
+O repositório traz um [AGENTS.md](AGENTS.md) com o passo a passo para um agente de código montar o projeto: dependências, variáveis de ambiente, migração, cadastro do currículo, indexação e critérios de validação.
+
+Se você usa um assistente de IA no terminal, basta pedir:
+
+    Leia o AGENTS.md deste repositório e monte o projeto na minha máquina seguindo o passo a passo. Me peça apenas o que eu precisar fornecer, como chaves e credenciais.
+
+Sem chave de IA o projeto ainda sobe: o chat fica desativado e o painel avisa o motivo.
 
 ### Personalização
 
@@ -169,15 +183,15 @@ Consulte o arquivo [LICENSE](LICENSE) para obter mais detalhes.
 
 ## English
 
-An open source personal portfolio, integrated with artificial intelligence, that goes beyond a traditional online CV.
+A professional portfolio that works like a living CV. Instead of a static page, the recruiter finds the CV file to read and download, the profile sections organized, and an assistant that answers questions about the candidate's background, always citing where the information came from.
 
-The project provides an interactive professional profile where visitors can ask questions about the developer's background, experience, technical skills, education, and projects through an AI-powered assistant.
+The idea is simple and open: whoever clones the project uploads their own CV, the AI reads the file and the registered sections, and anyone can have an AI-powered portfolio online. This repository is the backend; the frontend is a separate project, also open.
 
-### About the Project
+What the recruiter sees:
 
-The goal is to build a dynamic digital CV with an integrated AI assistant capable of answering professional questions based on structured profile information and predefined instructions.
-
-The project is designed to be reusable: anyone can clone the repository, customize the information, configure their own AI provider, and deploy their own intelligent portfolio.
+- the CV as PDF or DOCX, with buttons to open and download;
+- profile, experience, education, skills, projects, and certifications, in the order of interest defined by the portfolio owner;
+- the assistant highlighted, fixed on the side on desktop and in the bottom bar on mobile, answering only from the CV and saying so when the answer is not there.
 
 ### Main Features
 
@@ -189,7 +203,8 @@ The project is designed to be reusable: anyone can clone the repository, customi
 - Structured professional information stored in a database.
 - Configurable AI instructions (system prompt).
 - REST API for communication between frontend and backend.
-- Interactive avatar states (idle, thinking, typing, speaking).
+- Assistant character with idle, thinking, and typing states.
+- Configurable order of interest for experience and projects, no code changes.
 - Customizable profile, projects, education, and certifications.
 
 ### CV and assistant (RAG)
@@ -247,14 +262,13 @@ The full handoff, field by field and state by state, is in
 
 #### Frontend
 
-- HTML, CSS and JavaScript
-- Interactive avatar interface
+- React, TypeScript, and Tailwind CSS (separate project, in `portfolio_web`)
+- Chat with session, question suggestions, and source citations
 - REST API integration
 
 #### Infrastructure
 
 - Git and GitHub
-- Docker
 - Linux
 - uv (dependency and environment management)
 - Environment-based configuration
@@ -293,6 +307,20 @@ Run database migrations:
 Start the development server:
 
     uv run python manage.py runserver
+
+After registering the profile and attaching the CV in the admin, build the index:
+
+    uv run python manage.py knowledge_reindex
+
+### AI-assisted setup
+
+The repository ships an [AGENTS.md](AGENTS.md) with the step-by-step for a coding agent to set the project up: dependencies, environment variables, migrations, profile and CV registration, indexing, and validation criteria.
+
+If you use an AI assistant in the terminal, just ask:
+
+    Read the AGENTS.md in this repository and set the project up on my machine following the steps. Ask me only for what I need to provide, such as keys and credentials.
+
+Without an AI key the project still starts: the chat is disabled and the panel explains why.
 
 ### Customization
 
