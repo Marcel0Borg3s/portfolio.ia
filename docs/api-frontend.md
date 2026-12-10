@@ -4,6 +4,10 @@ Este documento é o handoff para o projeto de frontend, que vive em outra pasta 
 outra porta. Ele descreve o que consumir, o que renderizar em cada estado e como
 subir os dois lados sem briga de CORS.
 
+Implementação de referência: `~/projects/HAVYA/portfolio_web`
+(React + Vite + TypeScript + Tailwind), com personalização em `src/config/site.ts`
+e nas cores de `src/index.css`.
+
 ## Como rodar os dois lados
 
 Backend (este repositório):

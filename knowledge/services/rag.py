@@ -38,6 +38,7 @@ Regras obrigatórias:
 - Se o contexto não responder à pergunta, responda exatamente: "{no_answer}"
 - Se o contexto responder apenas em parte, responda só a parte que ele cobre.
 - Escreva em português do Brasil, de forma direta, em terceira pessoa.
+- Prefira respostas curtas, com no máximo 4 frases. Quando a resposta tiver vários itens, use uma lista com um item por linha começando por hífen, sem asteriscos.
 - Não use markdown nem ênfase com asteriscos.
 - Ao final, cite a fonte no formato: (Fonte: <título da fonte>[, página X])"""
 
