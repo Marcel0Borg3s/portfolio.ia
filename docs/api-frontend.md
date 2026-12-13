@@ -94,12 +94,15 @@ requisição (chat, reindex, upload do currículo) são tipados no OpenAPI.
       { "id": "...", "title": "Havya Control", "description": "Sistema web de controle de processos...",
         "technologies": "Python, Django, PostgreSQL, APIs REST", "repository_url": "",
         "deploy_url": "", "secondary_url": "https://github.com/Marcel0Borg3s/portfolio_web",
-        "secondary_label": "Frontend", "is_featured": true, "priority": 20,
+        "secondary_label": "Frontend", "is_featured": true,
+        "image_url": "http://127.0.0.1:8000/media/projects/havya-control-visao-geral.png",
+        "image_alt": "Painel de visão geral do Havya Control...", "priority": 20,
         "created_at": "...", "updated_at": "..." }
     ],
     "certifications": [
       { "id": "...", "name": "Python", "issuer": "IFMG", "issue_date": null,
-        "credential_url": "", "description": "Formação continuada.", "...": "..." }
+        "credential_url": "", "description": "Formação continuada.", "priority": 14,
+        "...": "..." }
     ]
   },
   "assistant": {
@@ -136,14 +139,17 @@ Regras de renderização:
   `download_url` no de download. O campo `cv_file` do perfil é somente escrita.
 - `experience`, `skills` e `projects` são textos corridos por item: renderize como
   card ou lista, sem tentar quebrar em campos que não existem.
-- A ordem das listas já vem da API. Em `experience` e `projects` o campo `priority`
-  (maior primeiro) define a ordem de interesse, e nos projetos `is_featured` vem antes.
-  O dono do portfólio reordena no admin, sem tocar no front.
+- A ordem das listas já vem da API. Em `experience`, `projects` e `certifications` o
+  campo `priority` (maior primeiro) define a ordem de interesse, e nos projetos
+  `is_featured` vem antes. O dono do portfólio reordena no admin, sem tocar no front.
 - `education` tem campos separados (`course`, `institution`, `level`,
-  `start_year`, `end_year`, `description`); `end_year` nulo significa em andamento.
+  `start_year`, `end_year`, `description`); `end_year` nulo significa em andamento e
+  `end_year` no futuro é curso em andamento com término previsto.
 - `projects.is_featured` marca o que vai para o topo e `priority` ordena o resto.
 - Cada projeto pode trazer `repository_url`, `deploy_url` e `secondary_url` com
   `secondary_label`; renderize cada um como link quando existir.
+- `projects.image_url` é a URL absoluta da captura do sistema (pode ser nula) e
+  `image_alt` traz o texto alternativo. O upload de `projects.image` é só escrita.
 - `certifications.issue_date` pode ser nulo.
 
 ## Conversa
