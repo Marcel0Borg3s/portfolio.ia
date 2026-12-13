@@ -108,6 +108,8 @@ INSTALLED_APPS = [
     'aiconfiguration',
     'conversation',
     'knowledge',
+    # O pacote do projeto entra para o Django descobrir os comandos de core/management.
+    'core',
 ]
 
 MIDDLEWARE = [
