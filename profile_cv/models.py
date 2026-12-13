@@ -17,6 +17,13 @@ class Profile(models.Model):
         help_text='Arquivo que o recrutador pode visualizar, baixar e que alimenta o assistente de IA.',
     )
     cv_updated_at = models.DateTimeField(verbose_name='Currículo Atualizado em: ', null=True, blank=True)
+    cv_pdf = models.FileField(
+        upload_to='cv/',
+        verbose_name='Versão em PDF do Currículo (opcional): ',
+        null=True,
+        blank=True,
+        help_text='Gerada a partir do arquivo principal pelo comando build_cv_pdf, para o recrutador ler no navegador.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

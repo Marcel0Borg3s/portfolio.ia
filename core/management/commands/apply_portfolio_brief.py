@@ -28,6 +28,17 @@ EXPERIENCE_PRIORITY = (
     ('GRSA', 5),
 )
 
+# Formações na ordem que interessa ao recrutador (pós em andamento primeiro).
+EDUCATION_PRIORITY = (
+    ('DevOps', 30),
+    ('Análise e Desenvolvimento de Sistemas', 20),
+    ('Gestão de Recursos Humanos', 10),
+    ('Análise de Sistemas de Computação', 5),
+)
+
+ADS_COURSE = 'Análise e Desenvolvimento de Sistemas'
+ADS_END_YEAR = 2025
+
 # Os oito cursos que aparecem antes do "ver as outras".
 CERTIFICATION_PRIORITY = (
     ('Imersão Agentes Autônomos', 30),
@@ -83,6 +94,8 @@ class Command(BaseCommand):
             changes += self._havya_control(dry)
             changes += self._narrative(dry)
             changes += self._devops_status(dry)
+            changes += self._ads_to_education(dry)
+            changes += self._education_priority(dry)
             if dry:
                 transaction.set_rollback(True)
         for line in changes or ['nada a mudar, o banco já está alinhado']:
@@ -94,6 +107,48 @@ class Command(BaseCommand):
                     'Rode knowledge_reindex para o assistente citar o texto novo.'
                 )
             )
+
+    def _ads_to_education(self, dry: bool) -> list[str]:
+        """Move a pós de ADS da lista de cursos para a formação acadêmica."""
+        out = []
+        existing = Education.objects.filter(course__icontains=ADS_COURSE).first()
+        if existing is None:
+            out.append('formação: pós de ADS adicionada em Formação acadêmica')
+            if not dry:
+                Education.objects.create(
+                    institution='Faculdade Líbano',
+                    course=ADS_COURSE,
+                    level='Pós-graduação Lato Sensu',
+                    start_year=None,
+                    end_year=ADS_END_YEAR,
+                    description='Pós-graduação lato sensu concluída em novembro de 2025.',
+                    priority=20,
+                )
+
+        certification = Certification.objects.filter(name__istartswith=ADS_COURSE).first()
+        if certification is not None:
+            out.append(f'certificação {certification.name}: movida para formação, sai da lista de cursos')
+            if not dry:
+                Certification.objects.filter(pk=certification.pk).delete()
+        return out
+
+    def _education_priority(self, dry: bool) -> list[str]:
+        out = []
+        for prefix, priority in EDUCATION_PRIORITY:
+            target = next(
+                (item for item in Education.objects.all()
+                 if _fold(item.course).startswith(_fold(prefix))),
+                None,
+            )
+            if target is None:
+                out.append(f'aviso: formação "{prefix}" não encontrada')
+                continue
+            if target.priority == priority:
+                continue
+            out.append(f'formação {target.course}: prioridade {target.priority} -> {priority}')
+            if not dry:
+                Education.objects.filter(pk=target.pk).update(priority=priority)
+        return out
 
     def _experience_priority(self, dry: bool) -> list[str]:
         out = []

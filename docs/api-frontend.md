@@ -70,11 +70,16 @@ requisição (chat, reindex, upload do currículo) são tipados no OpenAPI.
       "cv": {
         "available": true,
         "filename": "CV.docx",
-        "view_url": "http://127.0.0.1:8000/api/v1/profile_cv/<id>/cv/",
-        "download_url": "http://127.0.0.1:8000/api/v1/profile_cv/<id>/cv/?download=1"
+        "formats": ["pdf", "docx"],
+        "view_url": "http://127.0.0.1:8000/api/v1/profile_cv/<id>/cv/pdf/",
+        "download_url": "http://127.0.0.1:8000/api/v1/profile_cv/<id>/cv/?download=1",
+        "pdf_view_url": "http://127.0.0.1:8000/api/v1/profile_cv/<id>/cv/pdf/",
+        "pdf_download_url": "http://127.0.0.1:8000/api/v1/profile_cv/<id>/cv/pdf/?download=1"
       }
     },
-    "cv": { "available": true, "filename": "CV.docx", "view_url": "...", "download_url": "..." }
+    "cv": { "available": true, "filename": "CV.docx", "formats": ["pdf", "docx"],
+            "view_url": "...", "download_url": "...",
+            "pdf_view_url": "...", "pdf_download_url": "..." }
   },
   "sections": {
     "experience": [
@@ -84,7 +89,7 @@ requisição (chat, reindex, upload do currículo) são tipados no OpenAPI.
     "education": [
       { "id": "...", "institution": "Anhanguera Educacional", "course": "Gestão de Recursos Humanos",
         "level": "Superior (graduação)", "start_year": 2007, "end_year": 2009,
-        "description": "", "created_at": "...", "updated_at": "..." }
+        "description": "", "priority": 10, "created_at": "...", "updated_at": "..." }
     ],
     "skills": [
       { "id": "...", "name": "Desenvolvimento e automação", "category": "backend", "level": "",
@@ -134,16 +139,20 @@ Regras de renderização:
 
 - `candidate.profile` pode ser `null` (banco vazio). Nesse caso a página mostra um
   estado vazio e esconde o chat.
-- `candidate.cv.available` decide se os botões "Ver currículo" e "Baixar" aparecem.
-  Use `view_url` no botão de leitura (abre nova aba com o PDF inline) e
-  `download_url` no de download. O campo `cv_file` do perfil é somente escrita.
+- `candidate.cv.available` decide se os botões do currículo aparecem. Use `view_url` no
+  botão de leitura: ele aponta para o PDF quando existe, porque é o formato que o navegador
+  e o celular abrem na hora, e cai para o arquivo principal quando não há PDF.
+  `pdf_download_url` é o download do PDF e `download_url` o do DOCX, o mesmo arquivo que
+  alimenta o assistente. `formats` diz o que existe de fato, então a interface só mostra o
+  botão do formato publicado. `cv_file` e `cv_pdf` no perfil são somente escrita.
 - `experience`, `skills` e `projects` são textos corridos por item: renderize como
   card ou lista, sem tentar quebrar em campos que não existem.
 - A ordem das listas já vem da API. Em `experience`, `projects` e `certifications` o
   campo `priority` (maior primeiro) define a ordem de interesse, e nos projetos
   `is_featured` vem antes. O dono do portfólio reordena no admin, sem tocar no front.
 - `education` tem campos separados (`course`, `institution`, `level`,
-  `start_year`, `end_year`, `description`); `end_year` nulo significa em andamento e
+  `start_year`, `end_year`, `description`) e `priority`. `start_year` pode ser nulo quando a
+  fonte só informa o ano de conclusão; `end_year` nulo significa em andamento sem previsão e
   `end_year` no futuro é curso em andamento com término previsto.
 - `projects.is_featured` marca o que vai para o topo e `priority` ordena o resto.
 - Cada projeto pode trazer `repository_url`, `deploy_url` e `secondary_url` com

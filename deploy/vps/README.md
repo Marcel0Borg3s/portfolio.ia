@@ -56,6 +56,25 @@ Primeiro acesso e conteúdo:
 
 Trocar conteúdo, prompt ou currículo exige `knowledge_reindex` (consome embeddings).
 
+## Currículo em PDF
+
+O PDF do currículo é derivado do DOCX e a imagem do container não tem LibreOffice, de
+propósito: instalar o pacote inteiro só para converter um arquivo não paga o tamanho da
+imagem. Gere no host e leve o arquivo para o volume:
+
+    env -u PYTHONPATH uv run python manage.py build_cv_pdf     # no host, com o DOCX atual
+    C=$(docker ps -qf name=portifolio_api)
+    docker cp media/cv/CV.pdf $C:/app/media/cv/CV.pdf
+    docker exec $C python manage.py shell -c "
+from profile_cv.models import Profile
+p = Profile.objects.first(); p.cv_pdf.name = 'cv/CV.pdf'; p.save(update_fields=['cv_pdf'])
+from knowledge.services.links import cv_links
+print(cv_links(None, p))"
+
+A API passa a devolver `formats: ["pdf", "docx"]` e o botão "Ver currículo" abre o PDF.
+Conferir: `curl -sI .../api/v1/profile_cv/<id>/cv/pdf/` precisa responder
+`Content-Type: application/pdf` e `Content-Disposition: inline`.
+
 ## Conferir
 
     curl -s -o /dev/null -w '%{http_code}\n' https://havya.systems/portfolio_mb/
