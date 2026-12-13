@@ -16,4 +16,5 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "gunicorn>=23.0.0",
     "whitenoise>=6.9.0",
+    "pillow>=13.0.0",
 ]

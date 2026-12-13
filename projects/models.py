@@ -25,6 +25,19 @@ class Project(models.Model):
         blank=True,
     )
     is_featured = models.BooleanField(verbose_name='Destaque: ', default=False)
+    image = models.ImageField(
+        upload_to='projects/',
+        verbose_name='Imagem (opcional): ',
+        blank=True,
+        null=True,
+        help_text='Captura de tela do sistema, sem dado real de cliente.',
+    )
+    image_alt = models.CharField(
+        max_length=160,
+        verbose_name='Texto alternativo da imagem (opcional): ',
+        blank=True,
+        help_text='Descreve a imagem para leitores de tela.',
+    )
     priority = models.PositiveSmallIntegerField(
         verbose_name='Prioridade (maior aparece primeiro): ',
         default=0,
