@@ -157,8 +157,9 @@ Regras de renderização:
 - `projects.is_featured` marca o que vai para o topo e `priority` ordena o resto.
 - Cada projeto pode trazer `repository_url`, `deploy_url` e `secondary_url` com
   `secondary_label`; renderize cada um como link quando existir.
-- `projects.image_url` é a URL absoluta da captura do sistema (pode ser nula) e
-  `image_alt` traz o texto alternativo. O upload de `projects.image` é só escrita.
+- `projects.image_url` aponta para o endpoint `projects/<id>/image/` (pode ser nula),
+  porque `/media/` não é público em produção, e `image_alt` traz o texto alternativo. O
+  upload de `projects.image` é só escrita.
 - `certifications.issue_date` pode ser nulo.
 
 ## Conversa

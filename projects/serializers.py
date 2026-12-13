@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import serializers
 from projects.models import Project
 
@@ -11,9 +12,9 @@ class ProjectSerializer(serializers.ModelSerializer):
         extra_kwargs = {'image': {'write_only': True}}
 
     def get_image_url(self, obj) -> str | None:
-        """URL absoluta da imagem, porque o card é servido em outra origem."""
+        """URL do endpoint da imagem, porque /media/ não é público em produção."""
         if not obj.image:
             return None
+        base = reverse('project-image', kwargs={'pk': obj.pk})
         request = self.context.get('request')
-        url = obj.image.url
-        return request.build_absolute_uri(url) if request else url
+        return request.build_absolute_uri(base) if request else base
