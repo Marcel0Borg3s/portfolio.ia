@@ -22,7 +22,7 @@ currículo e no perfil. Se a informação não estiver lá, ele recusa em vez de
 ```
 +----------------------------------------------------------------------------------+
 |  MARCELO BORGES                                     [Ver currículo] [Baixar]     |
-|  Analista de Processos e Riscos de TI                                            |
+|  Analista de Processos e Riscos                                                 |
 +----------------------------------------------------------------------------------+
 |  Perfil        |  Experiências   | Formação   | Competências | Projetos           |
 |  (cards)       |  (cards)        | (cards)    | (chips)      | (cards)            |

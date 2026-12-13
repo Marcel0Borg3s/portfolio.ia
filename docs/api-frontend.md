@@ -62,7 +62,7 @@ requisição (chat, reindex, upload do currículo) são tipados no OpenAPI.
   "candidate": {
     "profile": {
       "id": "3cd73670-c4e0-4866-8e82-3fa61272b4ed",
-      "personal_data": "MARCELO BORGES\nAnalista de Processos e Riscos de TI...",
+      "personal_data": "MARCELO BORGES\nAnalista de Processos e Riscos...",
       "personal_show": "Atuo em processos administrativos sujeitos a norma...",
       "cv_updated_at": "2026-12-10T16:10:00-03:00",
       "created_at": "2026-12-10T16:10:00-03:00",
